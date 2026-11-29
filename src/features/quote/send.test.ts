@@ -8,7 +8,8 @@ vi.mock('../../services/sticker', () => ({
   packName: (base: string, botUsername: string): string => `${base}${botUsername}`,
   stickerService: {
     stageSticker: vi.fn(async () => ({ file_id: 'fid', file_unique_id: 'fuid' })),
-    discardSticker: vi.fn(),
+    discardSticker: vi.fn(async () => {}),
+    exclusive: vi.fn(<T>(_name: string, fn: () => Promise<T>): Promise<T> => fn()),
   },
 }))
 

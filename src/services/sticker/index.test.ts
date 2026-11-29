@@ -127,8 +127,35 @@ describe('StickerService.discardSticker', () => {
     const deleteStickerFromSet = vi.fn(() => Promise.reject(new Error('STICKERSET_INVALID')))
     const api = { deleteStickerFromSet } as unknown as Api
 
-    instantService().discardSticker(api, 'pack', 'q1')
-    await vi.waitFor(() => expect(deleteStickerFromSet).toHaveBeenCalledWith('q1'))
+    await expect(instantService().discardSticker(api, 'pack', 'q1')).resolves.toBeUndefined()
+    expect(deleteStickerFromSet).toHaveBeenCalledWith('q1')
+  })
+})
+
+describe('StickerService.exclusive', () => {
+  it('runs one section per pack at a time, in order, even after a failure', async () => {
+    const service = instantService()
+    const log: string[] = []
+    let releaseFirst!: () => void
+    const first = service.exclusive('pack', async () => {
+      log.push('a:start')
+      await new Promise<void>((r) => (releaseFirst = r))
+      log.push('a:end')
+      throw new Error('boom')
+    })
+    const second = service.exclusive('pack', async () => {
+      log.push('b')
+      return 2
+    })
+    const other = service.exclusive('other', async () => {
+      log.push('other')
+    })
+    await other
+    expect(log).toEqual(['a:start', 'other']) // another pack doesn't wait
+    releaseFirst()
+    await expect(first).rejects.toThrow('boom')
+    await expect(second).resolves.toBe(2)
+    expect(log).toEqual(['a:start', 'other', 'a:end', 'b'])
   })
 })
 

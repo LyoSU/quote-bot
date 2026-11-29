@@ -120,31 +120,34 @@ async function sendToGuest(params: SendQuoteParams, api: Api): Promise<SendResul
   const name = packName(`g${Math.abs(caller.id)}_by_`, botUsername).toLowerCase()
   const title = `Created by @${botUsername}`
 
-  let staged
-  try {
-    staged = await stickerService.stageSticker(api, { ownerId: caller.id, name, title, webp: image, emojis })
-  } catch (err) {
-    ctx.logger.debug({ err }, 'guest sticker staging failed')
-    await answerWithPmArticle()
-    return { sent: false }
-  }
+  // Stage → answer → discard runs alone per pack, so "the last sticker" is ours.
+  return stickerService.exclusive(name, async (): Promise<SendResult> => {
+    let staged
+    try {
+      staged = await stickerService.stageSticker(api, { ownerId: caller.id, name, title, webp: image, emojis })
+    } catch (err) {
+      ctx.logger.debug({ err }, 'guest sticker staging failed')
+      await answerWithPmArticle()
+      return { sent: false }
+    }
 
-  try {
-    await ctx.answerGuestQuery({
-      type: 'sticker',
-      id: presetId ?? 'q',
-      sticker_file_id: staged.file_id,
-      ...params.replyMarkup,
-    })
-    return { sent: true, fileId: staged.file_id, fileUniqueId: staged.file_unique_id }
-  } catch (err) {
-    ctx.logger.debug({ err }, 'guest answer failed')
-    await answerWithPmArticle()
-    return { sent: false }
-  } finally {
-    // Answered or not, the quote must leave the pack immediately.
-    stickerService.discardSticker(api, name, staged.file_id)
-  }
+    try {
+      await ctx.answerGuestQuery({
+        type: 'sticker',
+        id: presetId ?? 'q',
+        sticker_file_id: staged.file_id,
+        ...params.replyMarkup,
+      })
+      return { sent: true, fileId: staged.file_id, fileUniqueId: staged.file_unique_id }
+    } catch (err) {
+      ctx.logger.debug({ err }, 'guest answer failed')
+      await answerWithPmArticle()
+      return { sent: false }
+    } finally {
+      // Answered or not, the quote must leave the pack before the next one is staged.
+      await stickerService.discardSticker(api, name, staged.file_id)
+    }
+  })
 }
 
 /** Routes the rendered image to the right delivery channel. */

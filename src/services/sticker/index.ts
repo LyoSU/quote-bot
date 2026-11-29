@@ -66,6 +66,8 @@ export interface StickerServiceOptions {
 export class StickerService {
   private readonly trimTimers = new Map<string, NodeJS.Timeout>()
   private readonly trimming = new Set<string>()
+  /** Tail of each pack's queue of exclusive sections (see `exclusive`). */
+  private readonly packQueues = new Map<string, Promise<unknown>>()
   private readonly sleep: (ms: number) => Promise<void>
 
   constructor(options: StickerServiceOptions = {}) {
@@ -119,12 +121,29 @@ export class StickerService {
   }
 
   /**
-   * Fire-and-forget removal of a staged sticker right after it was sent — the
-   * pack must not accumulate quotes (privacy). Failures are fine: the safety
-   * trim sweeps leftovers.
+   * Runs `fn` alone on this pack: the next caller waits until it's done.
+   * Staging finds its sticker as "the last one in the pack", so two quotes
+   * staged into one pack at once (the same caller in two chats) could pick up
+   * each other's — a quote from one chat answered in another.
    */
-  discardSticker(api: Api, name: string, fileId: string): void {
-    void api
+  exclusive<T>(name: string, fn: () => Promise<T>): Promise<T> {
+    const prev = this.packQueues.get(name) ?? Promise.resolve()
+    const run = prev.then(fn, fn)
+    const tail = run.catch(() => undefined)
+    this.packQueues.set(name, tail)
+    void tail.then(() => {
+      if (this.packQueues.get(name) === tail) this.packQueues.delete(name)
+    })
+    return run
+  }
+
+  /**
+   * Removes a staged sticker right after it was sent — the pack must not
+   * accumulate quotes (privacy). Never throws: the safety trim sweeps
+   * leftovers.
+   */
+  async discardSticker(api: Api, name: string, fileId: string): Promise<void> {
+    await api
       .deleteStickerFromSet(fileId)
       .catch((err: unknown) => log.debug({ err, name }, 'discardSticker failed; trim will catch up'))
   }
