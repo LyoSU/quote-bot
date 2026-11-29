@@ -5,6 +5,7 @@ import { config } from '../../config/env'
 import type { BotContext } from '../../core/types'
 import { Quote, type QuoteDoc } from '../../db/models'
 import { inlineWordFilter, parseInlineSearch } from './search'
+import { isMemberOfGroup } from '../../helpers/group-access'
 
 const LIMIT = 50
 const QUERY_BUDGET_MS = 1_500
@@ -61,6 +62,11 @@ inlineFeature.on('inline_query', async (ctx) => {
   const wordFilter = inlineWordFilter(query.text)
 
   if (query.groupId) {
+    // A group's archive is for its current members only (the id travels in buttons).
+    if (!(await isMemberOfGroup(ctx.api, query.groupId, ctx.from.id))) {
+      await ctx.answerInlineQuery([], { is_personal: true, cache_time: 5, ...appResultsButton(ctx) }).catch(() => {})
+      return
+    }
     const quotes = await Quote.find({
       group: new Types.ObjectId(query.groupId),
       ...(query.scope === 'top' ? { 'rate.score': { $gt: 0 } } : { file_id: { $type: 'string', $ne: '' } }),
@@ -76,7 +82,7 @@ inlineFeature.on('inline_query', async (ctx) => {
 
     const results = quotes.map(toStickerResult).filter((r): r is InlineQueryResult => r !== null)
     await ctx
-      .answerInlineQuery(results, { is_personal: false, cache_time: query.scope === 'top' && !query.text ? 300 : 5, next_offset: nextOffset(offset, quotes.length), ...appResultsButton(ctx) })
+      .answerInlineQuery(results, { is_personal: true, cache_time: query.scope === 'top' && !query.text ? 300 : 5, next_offset: nextOffset(offset, quotes.length), ...appResultsButton(ctx) })
       .catch(() => {})
     return
   }

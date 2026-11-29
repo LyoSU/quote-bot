@@ -6,7 +6,9 @@ import { inlineFeature, nextOffset } from './index'
 import { inlineWordFilter, parseInlineSearch } from './search'
 
 vi.mock('../../db/models', () => ({ Quote: { find: vi.fn() } }))
+vi.mock('../../helpers/group-access', () => ({ isMemberOfGroup: vi.fn(async () => true) }))
 import { Quote } from '../../db/models'
+import { isMemberOfGroup } from '../../helpers/group-access'
 
 // LIMIT is 50 in the module under test.
 describe('nextOffset', () => {
@@ -130,7 +132,7 @@ describe('inline search handler', () => {
     const { ctx, answer } = context(`top:${groupId} hello`, '', false)
     await inlineFeature.middleware()(ctx, async () => {})
     expect(Quote.find).toHaveBeenCalledWith({ group: groupId, 'rate.score': { $gt: 0 }, ...inlineWordFilter('hello') })
-    expect(answer).toHaveBeenCalledWith([], { is_personal: false, cache_time: 5, next_offset: '' })
+    expect(answer).toHaveBeenCalledWith([], { is_personal: true, cache_time: 5, next_offset: '' })
     expect(findQuery.sort).toHaveBeenCalledWith({ 'rate.score': -1 })
   })
 
@@ -142,7 +144,17 @@ describe('inline search handler', () => {
       group: groupId, file_id: { $type: 'string', $ne: '' }, ...inlineWordFilter(words),
     })
     expect(findQuery.sort).toHaveBeenCalledWith({ 'rate.score': -1 })
-    expect(answer).toHaveBeenCalledWith([], { is_personal: false, cache_time: 5, next_offset: '' })
+    expect(answer).toHaveBeenCalledWith([], { is_personal: true, cache_time: 5, next_offset: '' })
+  })
+
+  it("shows a group's archive only to its current members", async () => {
+    vi.mocked(isMemberOfGroup).mockResolvedValueOnce(false)
+    const groupId = new Types.ObjectId()
+    const { ctx, answer } = context(`top:${groupId}`, '', false)
+    await inlineFeature.middleware()(ctx, async () => {})
+    expect(isMemberOfGroup).toHaveBeenCalledWith(ctx.api, groupId.toString(), 7)
+    expect(Quote.find).not.toHaveBeenCalled()
+    expect(answer).toHaveBeenCalledWith([], { is_personal: true, cache_time: 5 })
   })
 
   it('returns no personal results when the querying user is unresolved', async () => {
