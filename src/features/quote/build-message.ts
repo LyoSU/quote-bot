@@ -11,7 +11,7 @@ import { extractMedia, type MediaSource } from './extract-media'
 import type { PartialQuoteMode } from './render'
 import { DEFAULT_LABELS, hasSpecialContent, specialText, type QuoteLabels, type SpecialSource } from './labels'
 import { composeName, isSyntheticId, syntheticId, type ChatLike, type OriginLike, type Sender } from './sender'
-import { applyRich, richPreviewText, type RichSource } from './rich'
+import { applyRich, quoteToSelection, richPreviewText, type BotApiQuote, type RichSource } from './rich'
 import { applySpecialTypes } from './special-types'
 
 /**
@@ -30,7 +30,7 @@ export interface ReplySource extends SpecialSource, RichSource {
    * ITS parent. Matters once the message is promoted to a quote source
    * (`reply as RawMessage` in select); the reply block itself ignores it.
    */
-  quote?: { text: string; entities?: MessageEntity[] }
+  quote?: BotApiQuote
   photo?: { file_id: string }[]
   sticker?: { thumb?: { file_id: string }; thumbnail?: { file_id: string } }
   animation?: { thumbnail?: { file_id: string } }
@@ -64,7 +64,7 @@ export interface QuoteSource extends MediaSource, SpecialSource, RichSource {
    * PARENT message, i.e. someone else's words. Shown on the reply block only,
    * never as this message's body.
    */
-  quote?: { text: string; entities?: MessageEntity[] }
+  quote?: BotApiQuote
   reply_to_message?: ReplySource
   sender_tag?: string
   author_signature?: string
@@ -143,7 +143,7 @@ function replyLabel(reply: ReplySource, labels: QuoteLabels): string | undefined
 export function buildReplyMessage(
   reply: ReplySource,
   from: Sender | null,
-  quote?: { text: string; entities?: MessageEntity[] },
+  quote?: BotApiQuote,
   labels: QuoteLabels = DEFAULT_LABELS,
 ): QuoteReplyMessage {
   const name = from ? composeName(from) : undefined
@@ -154,11 +154,13 @@ export function buildReplyMessage(
   if (from?.backgroundEmojiId) out.backgroundEmojiId = from.backgroundEmojiId
   // A reply-with-quote shows the quoted fragment, like Telegram's own header.
   // Its entities replace the reply's: those offsets index into the full text.
-  const ownText = quote?.text || reply.text || reply.caption || richPreviewText(reply, labels) || undefined
+  const selection = quoteToSelection(quote)
+  const ownText = selection?.text || reply.text || reply.caption || richPreviewText(reply, labels) || undefined
   // A reply to a text-less message (photo, sticker, voice, …) shows a localized
   // kind label — the renderer drops reply blocks with no text.
   out.text = ownText ?? replyLabel(reply, labels)
-  out.entities = quote ? quote.entities : ownText ? (reply.entities ?? reply.caption_entities) : undefined
+  const selectionEntities = selection?.entities?.length ? selection.entities : undefined
+  out.entities = selection ? selectionEntities : ownText ? (reply.entities ?? reply.caption_entities) : undefined
   const media = replyMediaKind(reply)
   if (media) out.media = media
   return out

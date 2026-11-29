@@ -8,6 +8,7 @@ import {
   fallbackOf,
   hasRichContent,
   richTextToEntities,
+  quoteToSelection,
   truncateRichText,
   RICH_LIMITS,
   type RichBlock,
@@ -344,5 +345,40 @@ describe('applyRich / build-message integration', () => {
     expect(hasRichContent({ rich_message: { blocks: [p('a')] } })).toBe(true)
     expect(hasRichContent({ rich_message: { blocks: [] } })).toBe(false)
     expect(hasRichContent({ text: 'a' })).toBe(false)
+  })
+})
+
+describe('quoteToSelection (Bot API 10.5 rich quotes)', () => {
+  it('reads the fragment from rich_texts when text is empty', () => {
+    const selection = quoteToSelection({
+      text: '',
+      rich_texts: [['拿 ', { type: 'code', text: 'git diff' }, ' 抽我 🐱']],
+    })
+    expect(selection?.text).toBe('拿 git diff 抽我 🐱')
+    expect(selection?.entities).toEqual([{ type: 'code', offset: 2, length: 8 }])
+  })
+
+  it('accepts the flat rich_texts the wire actually sends', () => {
+    const selection = quoteToSelection({ text: '', rich_texts: ['喵呜～给你亮个猫爪'] })
+    expect(selection?.text).toBe('喵呜～给你亮个猫爪')
+  })
+
+  it('separates multiple quoted texts with line feeds', () => {
+    const selection = quoteToSelection({
+      text: '',
+      rich_texts: [['first ', { type: 'bold', text: 'line' }], 'second line'],
+    })
+    expect(selection?.text).toBe('first line\nsecond line')
+    expect(selection?.entities).toEqual([{ type: 'bold', offset: 6, length: 4 }])
+  })
+
+  it('keeps the plain text of an ordinary quote', () => {
+    expect(quoteToSelection({ text: 'fragment' })).toEqual({ text: 'fragment' })
+  })
+
+  it('is undefined when nothing was actually selected', () => {
+    expect(quoteToSelection(undefined)).toBeUndefined()
+    expect(quoteToSelection({ text: '', rich_texts: [] })).toBeUndefined()
+    expect(quoteToSelection({ text: '   ' })).toBeUndefined()
   })
 })

@@ -69,6 +69,21 @@ export interface ApiMediaFile {
 }
 
 /** A fetched message. Only populated fields are present. */
+/** Bot API rich text tree (structural subset; the quote pipeline flattens it). */
+export type JsonRichText =
+  | string
+  | JsonRichText[]
+  | {
+      type: string
+      text?: JsonRichText
+      url?: string
+      custom_emoji_id?: string
+      alternative_text?: string
+      expression?: string
+      user?: { id: number; is_bot: boolean; first_name: string }
+      button?: { text?: JsonRichText }
+    }
+
 export interface ApiMessage {
   message_id: number
   date: number
@@ -81,8 +96,9 @@ export interface ApiMessage {
   sender_chat?: ApiChat
   chat?: ApiChat
   reply_to_message?: ApiMessage
-  /** Reply-with-quote: the fragment of the replied message this one quoted. */
-  quote?: { text: string; entities?: MessageEntity[] }
+  /** Reply-with-quote: the fragment of the replied message this one quoted.
+   * Rich messages carry the fragment in `rich_texts` and leave `text` empty. */
+  quote?: { text?: string; entities?: MessageEntity[]; rich_texts?: JsonRichText[] }
 
   forward_from?: ApiUser & { is_bot?: boolean }
   forward_from_chat?: ApiChat

@@ -12,6 +12,7 @@ import { handleQuoteError, replyHtml } from './errors'
 import { bareMentionArgs } from './mention'
 import { isOwnMessage } from './own-message'
 import { parseQuoteArgs } from './parse-args'
+import type { BotApiQuote } from './rich'
 import { pmBatcher } from './pm-batch'
 import { checkQuoteRate } from './rate-limit'
 import { persistQuote, type QuotePayload } from './persist'
@@ -92,7 +93,7 @@ async function handleQuote(ctx: BotContext): Promise<void> {
   const trigger = (ctx.guestMessage ?? ctx.message ?? ctx.businessMessage) as
     | (RawMessage & {
         external_reply?: RawMessage
-        quote?: { text: string; entities?: import('grammy/types').MessageEntity[] }
+        quote?: BotApiQuote
         chat?: { id: number; type?: string }
       })
     | undefined

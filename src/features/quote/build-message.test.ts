@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { buildQuoteMessage, buildReplyMessage } from './build-message'
+import { quoteToSelection } from './rich'
 import type { Sender } from './sender'
 
 const alice: Sender = { id: 1, first_name: 'Alice', last_name: 'A', username: 'alice' }
@@ -374,5 +375,31 @@ describe('buildReplyMessage', () => {
     expect(r.text).toBe('frag')
     // The reply's own entities have offsets into the full text — never mix them in.
     expect(r.entities).toBeUndefined()
+  })
+})
+
+describe('buildQuoteMessage with a Bot API 10.5 rich quote selection', () => {
+  it('renders the selected rich fragment instead of the unsupported placeholder', () => {
+    const selection = quoteToSelection({
+      text: '',
+      rich_texts: [['拿 ', { type: 'code', text: 'git diff' }, ' 抽我 🐱']],
+    })
+    const m = buildQuoteMessage({
+      source: {
+        message_id: 7,
+        rich_message: { blocks: [{ type: 'paragraph', text: 'the whole body' }] },
+        selection,
+      },
+      from: alice,
+      isFirstInStreak: true,
+      showReply: false,
+      crop: false,
+      forceMedia: false,
+      unsupportedText: 'Unsupported',
+    })
+    expect(m.text).toBe('拿 git diff 抽我 🐱')
+    expect(m.entities).toEqual([{ type: 'code', offset: 2, length: 8 }])
+    expect(m.isQuote).toBe(true)
+    expect(m.rich).toBeUndefined()
   })
 })

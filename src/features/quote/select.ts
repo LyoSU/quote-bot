@@ -3,7 +3,7 @@ import type { ApiMessage } from '../../services/bot-api'
 import { expandAlbums } from './album'
 import { hasAnyMedia } from './extract-media'
 import { hasSpecialContent } from './labels'
-import { hasRichContent } from './rich'
+import { hasRichContent, quoteToSelection, type BotApiQuote } from './rich'
 import { hasSpecialTypeContent } from './special-types'
 import { isTopicRoot } from './topics'
 
@@ -17,7 +17,7 @@ export interface SelectParams {
   /** The command/forward/guest message that triggered the quote. */
   trigger: RawMessage & {
     external_reply?: RawMessage
-    quote?: { text: string; entities?: import('grammy/types').MessageEntity[] }
+    quote?: BotApiQuote
   }
   chatId: number
   isPrivate: boolean
@@ -81,13 +81,14 @@ export async function selectSourceMessages(params: SelectParams): Promise<Select
   const reply = isTopicRoot(trigger.reply_to_message) ? undefined : trigger.reply_to_message
   // The trigger's `quote` is always a fragment of the message it REPLIES to —
   // with no reply linkage it can't describe anything we're about to quote.
-  const selection = reply ? trigger.quote : undefined
+  const selection = reply ? quoteToSelection(trigger.quote) : undefined
 
   // An external reply (a message in a chat the bot isn't in) is quoted directly,
   // carrying the trigger's id + manual quote selection.
   if (!reply && trigger.external_reply) {
     const ext: RawMessage = { ...trigger.external_reply, message_id: trigger.message_id }
-    if (trigger.quote) ext.selection = trigger.quote
+    const externalSelection = quoteToSelection(trigger.quote)
+    if (externalSelection) ext.selection = externalSelection
     return { messages: [ext] }
   }
 

@@ -237,6 +237,53 @@ export function richTextToEntities(rt: RichText | undefined): QuoteRichText {
   return { text: acc.text, entities: sortEntities(acc.entities) }
 }
 
+/**
+ * Bot API 10.5 `Message.quote`: a manual fragment selection. For a rich
+ * message the selected words are in `rich_texts` and `text` is empty, so
+ * reading `text` alone turns a valid selection into "nothing selected" — and
+ * then the empty selection wins over the quoted body.
+ */
+export interface BotApiQuote {
+  text?: string
+  entities?: MessageEntity[]
+  /** Selected fragment(s) as RichText trees (flat, or nested as some layers send). */
+  rich_texts?: RichText[]
+}
+
+/**
+ * `rich_texts` holds one element per quoted text (a paragraph, heading, …),
+ * so separate parts are joined with line feeds — the same separator the Bot
+ * API uses for quote positions. Inline runs inside one part stay concatenated.
+ */
+function quotePartsToEntities(parts: RichText[]): QuoteRichText {
+  let text = ''
+  const entities: MessageEntity[] = []
+  for (const part of parts) {
+    const piece = richTextToEntities(part)
+    if (!piece.text) continue
+    if (text) text += '\n'
+    entities.push(...shift(piece.entities, text.length))
+    text += piece.text
+  }
+  return { text, entities }
+}
+
+/** Normalizes either quote encoding to text + entities; undefined when empty. */
+export function quoteToSelection(quote: BotApiQuote | undefined): QuoteRichText | undefined {
+  if (!quote) return undefined
+  if (quote.text && quote.text.trim()) {
+    const entities = quote.entities ?? []
+    return entities.length ? { text: quote.text, entities } : { text: quote.text }
+  }
+  const rich = quote.rich_texts
+  if (Array.isArray(rich) && rich.length > 0) {
+    const converted = quotePartsToEntities(rich)
+    if (!converted.text.trim()) return undefined
+    return converted.entities?.length ? converted : { text: converted.text }
+  }
+  return undefined
+}
+
 /** Shifts entities by `delta` (concatenation). */
 function shift(entities: MessageEntity[] | undefined, delta: number): MessageEntity[] {
   return (entities ?? []).map((e) => ({ ...e, offset: e.offset + delta }))
