@@ -35,6 +35,17 @@ describe('gab activity tracking', () => {
       vi.useRealTimers()
     }
   })
+
+  it('caps a busy group at 256 speakers, evicting the least recent', () => {
+    const chat = -1005
+    for (let id = 1; id <= 300; id++) recordActivity(chat, id)
+    recordActivity(chat, 1) // speaks again → most recent, survives the cap
+    const active = activeSpeakers(chat)
+    expect(active).toHaveLength(256)
+    expect(active).toContain(1)
+    expect(active).toContain(300)
+    expect(active).not.toContain(2) // oldest after 1 moved to the end
+  })
 })
 
 describe('considerGab', () => {

@@ -60,10 +60,16 @@ export function recordActivity(chatId: number, userId: number): void {
     map = new Map()
     activity.set(chatId, map)
   }
-  map.set(userId, Date.now())
-  if (map.size > MAX_TRACKED_PER_GROUP) {
-    const cutoff = Date.now() - ACTIVITY_WINDOW_MS
-    for (const [id, ts] of map) if (ts < cutoff) map.delete(id)
+  // Re-insert so the Map's insertion order is recency order (oldest first):
+  // pruning then only ever looks at the head, which is amortised O(1) instead
+  // of a full scan per message once a busy group passes the cap.
+  const now = Date.now()
+  map.delete(userId)
+  map.set(userId, now)
+  const cutoff = now - ACTIVITY_WINDOW_MS
+  for (const [id, ts] of map) {
+    if (ts >= cutoff && map.size <= MAX_TRACKED_PER_GROUP) break
+    map.delete(id)
   }
 }
 
