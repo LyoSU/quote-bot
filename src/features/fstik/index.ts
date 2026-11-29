@@ -82,6 +82,8 @@ fstikFeature.hears(/^\/qs\b(?:@\S+)?(?:\s+(.+))?/i, addressedToMe, onlyGroup, on
   if (!ctx.group) return
   const reply = ctx.message?.reply_to_message
   if (!reply) return replyHtml(ctx, ctx.t('sticker-empty_forward'))
+  // Saving it to a public pack would hand out what the chat protects from copying.
+  if (reply.has_protected_content) return replyHtml(ctx, ctx.t('sticker-save-error-protected'))
 
   const source = pickStickerSource(reply)
   if (!source) return replyHtml(ctx, ctx.t('sticker-empty_forward'))

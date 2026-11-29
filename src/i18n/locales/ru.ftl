@@ -267,6 +267,7 @@ quote-image_to_quote-errors-api_error = ❌ Ошибка распознаван�
 quote-image_to_quote-errors-rate_limit = ⏳ Слишком много запросов! Пожалуйста, подождите { $seconds } секунд перед повторной попыткой.
 sticker-save-suc = Успешно добавлено в ваш <a href="{ $link }">стикерпак группы</a> ✨
 sticker-save-error-animated = Извините, я пока не могу сохранять анимированные стикеры 😅
+sticker-save-error-protected = 🔒 Это сообщение защищено от копирования, поэтому в пак его не добавить.
 sticker-save-error-too_large = Изображение слишком большое (макс 2048×2048). Попробуй поменьше 📐
 sticker-save-error-need_creator = <b>Почти готово!</b> { $creator } должен сначала отправить мне сообщение, чтобы сохранить стикеры
 sticker-save-error-telegram = <b>Упс!</b> Что-то пошло не так
