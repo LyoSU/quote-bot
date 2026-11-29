@@ -22,7 +22,7 @@ async function sendEphemeral(ctx: BotContext, send: (extra: Extra) => Promise<un
     reply_parameters: { ephemeral_message_id: ephemeralId },
   }).then(
     () => true,
-    () => false, // window missed (backlog) or the server predates 10.2 — the caller replies publicly
+    () => false, // window missed (backlog) or the send failed
   )
 }
 
@@ -39,10 +39,12 @@ export function replyEphemeral(ctx: BotContext, text: string, other: Panel): Pro
 /**
  * Replies to the caller only where possible (see sendEphemeral), else as a
  * regular reply. Commands declared `is_ephemeral` must answer through this:
- * a public reply would expose what the user typed invisibly.
+ * a public reply would expose what the user typed invisibly — so an ephemeral
+ * command whose private answer failed gets none rather than a public one.
  */
 export async function replyPrivately(ctx: BotContext, text: string, other: Panel): Promise<void> {
   if (await replyEphemeral(ctx, text, other)) return
+  if (ctx.message?.ephemeral_message_id) return
   await ctx.reply(text, { ...other, ...replyTo(ctx) }).catch(() => {})
 }
 

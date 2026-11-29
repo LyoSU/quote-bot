@@ -62,12 +62,11 @@ describe('editPanelText', () => {
 })
 
 describe('replyPrivately', () => {
-  it('falls back to a public reply when the ephemeral window was missed', async () => {
+  it('stays silent rather than answer an ephemeral command publicly when its window was missed', async () => {
     const reply = vi.fn().mockRejectedValueOnce(new Error('400')).mockResolvedValue({})
     const ctx = ctxWith({ message: { chat: group, message_id: 0, ephemeral_message_id: 7 }, reply })
     await replyPrivately(ctx, 'hi', {})
-    expect(reply).toHaveBeenCalledTimes(2)
-    expect(reply).toHaveBeenLastCalledWith('hi', {}) // message_id 0: nothing to reply to
+    expect(reply).toHaveBeenCalledTimes(1) // the ephemeral attempt only — no public announcement
   })
 
   it('replies to a plain command as before', async () => {

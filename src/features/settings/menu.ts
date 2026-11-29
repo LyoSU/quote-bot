@@ -5,7 +5,7 @@ import { updateGroupSettings } from '../../db/repositories/group-repository'
 import { updateUserSettings } from '../../db/repositories/user-repository'
 import { freshSettings, refreshSettings } from '../../middlewares/fresh-settings'
 import { deepLink } from '../../helpers/deep-link'
-import { editPanelText, fromRichMessage, replyEphemeral, replyRichEphemeral } from '../../helpers/ephemeral'
+import { editPanelText, fromRichMessage, replyPrivately, replyRichEphemeral } from '../../helpers/ephemeral'
 import { i18n } from '../../i18n'
 import { DEFAULT_BACKGROUND } from '../quote/color'
 import { DEFAULT_STICKER_EMOJI, QUOTE_BACKDROPS, QUOTE_STYLES, type PartialQuoteMode, type QuoteBackdropPref, type QuoteFormatPref, type QuoteStylePref } from '../quote/render'
@@ -417,19 +417,6 @@ export function buildRichMenu(view: QuoteSettingsView, t: Translate, state: Rich
 
 // ---- Rendering ----
 
-function htmlOpts(ctx: BotContext): {
-  parse_mode: 'HTML'
-  link_preview_options: { is_disabled: true }
-  reply_parameters?: { message_id: number; allow_sending_without_reply: true }
-} {
-  const messageId = ctx.message?.message_id
-  return {
-    parse_mode: 'HTML',
-    link_preview_options: { is_disabled: true },
-    ...(messageId ? { reply_parameters: { message_id: messageId, allow_sending_without_reply: true as const } } : {}),
-  }
-}
-
 /**
  * Edits the current callback message, or sends a fresh one for the /qsettings
  * command — in a group, visible to the calling admin only.
@@ -437,8 +424,7 @@ function htmlOpts(ctx: BotContext): {
 async function show(ctx: BotContext, bodyKey: string, reply_markup: InlineKeyboard, edit: boolean): Promise<void> {
   const panel = { parse_mode: 'HTML' as const, link_preview_options: { is_disabled: true as const }, reply_markup }
   if (edit && ctx.callbackQuery) return editPanelText(ctx, ctx.t(bodyKey), panel)
-  if (await replyEphemeral(ctx, ctx.t(bodyKey), panel)) return
-  await ctx.reply(ctx.t(bodyKey), { ...htmlOpts(ctx), reply_markup })
+  await replyPrivately(ctx, ctx.t(bodyKey), panel)
 }
 
 function settingsUrlFor(ctx: BotContext, view: QuoteSettingsView): string | null {
