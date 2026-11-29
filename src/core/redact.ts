@@ -23,14 +23,18 @@ export function redactDeep(value: unknown, depth = 0, seen = new WeakSet<object>
     // anything but a real instance, which crashed the serializer mid-log.
     const dom = value instanceof DOMException
     const out: Error = Object.create(dom ? Error.prototype : Object.getPrototypeOf(value))
-    if (dom) Object.defineProperty(out, 'name', { value: value.name, enumerable: true })
-    Object.defineProperty(out, 'message', { value: redactSecrets(value.message), enumerable: false })
-    if (value.stack) Object.defineProperty(out, 'stack', { value: redactSecrets(value.stack), enumerable: false })
+    // Configurable: an own enumerable `message`/`stack`/`name` (node-fetch's
+    // FetchError does `this.message = …`) comes round again in the loop below.
+    const set = (k: string, v: unknown, enumerable: boolean) =>
+      Object.defineProperty(out, k, { value: v, enumerable, writable: true, configurable: true })
+    if (dom) set('name', value.name, true)
+    set('message', redactSecrets(value.message), false)
+    if (value.stack) set('stack', redactSecrets(value.stack), false)
     for (const [k, v] of Object.entries(value)) {
       // An enumerable own `cause` (`this.cause = …`) is copied once, below.
-      if (k !== 'cause') Object.defineProperty(out, k, { value: redactDeep(v, depth + 1, seen), enumerable: true })
+      if (k !== 'cause') set(k, redactDeep(v, depth + 1, seen), true)
     }
-    if (value.cause !== undefined) Object.defineProperty(out, 'cause', { value: redactDeep(value.cause, depth + 1, seen), enumerable: false })
+    if (value.cause !== undefined) set('cause', redactDeep(value.cause, depth + 1, seen), false)
     return out
   }
   // Class instances (Date, Map, Mongoose docs…) would lose their shape as plain copies

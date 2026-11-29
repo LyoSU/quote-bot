@@ -1,3 +1,4 @@
+import { Api, HttpError } from 'grammy'
 import { stdSerializers } from 'pino'
 import { describe, expect, it } from 'vitest'
 import { redactDeep, redactSecrets } from './redact'
@@ -40,5 +41,17 @@ describe('redactDeep', () => {
     const out = redactDeep(err) as Error
     expect(JSON.stringify(stdSerializers.err(out))).not.toContain(TOKEN)
     expect((out.cause as Error).message).toBe('inner <redacted>')
+  })
+})
+
+describe('redactDeep on a grammY network error', () => {
+  it('copies a wrapped node-fetch FetchError (enumerable own `message`) without throwing', async () => {
+    // A Bot API server that is down, as during its restart in prod.
+    const api = new Api(TOKEN, { apiRoot: 'http://127.0.0.1:9' })
+    const err = await api.sendSticker(1, 'sticker').catch((e: unknown) => e)
+    expect(err).toBeInstanceOf(HttpError)
+    const out = redactDeep({ err }) as { err: Error & { error: Error } }
+    expect(out.err.error.message).toContain('<redacted>')
+    expect(JSON.stringify(stdSerializers.err(out.err))).not.toContain(TOKEN)
   })
 })
