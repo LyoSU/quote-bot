@@ -262,6 +262,12 @@ export async function assembleQuoteMessages(
       }
     }
   }
+  // Emoji statuses too (one getUserInfo per sender, shared with the loop below).
+  for (const raw of merged) {
+    for (const id of photoCandidateIds(raw)) {
+      if (id > 0) void isPrivateUser(id).then((priv) => (priv ? undefined : deps.getUserEmojiStatus(id))).catch(() => undefined)
+    }
+  }
   // Same for profile colors: the author, forward origins and the reply's sender.
   if (deps.getSenderColors) {
     for (const raw of merged) {

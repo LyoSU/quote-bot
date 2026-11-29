@@ -39,6 +39,8 @@ export class BotApiService {
   private readonly custom: boolean
   /** getUserInfo cache — sender enrichment hits this once per quoted sender. */
   private readonly statusCache = new LruCache<number, { status?: string }>(5_000, 60_000)
+  /** One getUserInfo per user at a time — the up-front prefetch and the loop share it. */
+  private readonly statusInFlight = new Map<number, Promise<string | undefined>>()
 
   constructor(opts: BotApiOptions) {
     this.root = opts.root
@@ -52,12 +54,12 @@ export class BotApiService {
     return this.custom
   }
 
-  private async call<T>(method: string, payload: Record<string, unknown>): Promise<T> {
+  private async call<T>(method: string, payload: Record<string, unknown>, timeoutMs = 10_000): Promise<T> {
     const res = await this.fetchFn(`${this.root}/bot${this.token}/${method}`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(timeoutMs),
     })
     const body = (await res.json()) as ApiResponse<T>
     if (!body.ok || body.result === undefined) {
@@ -80,19 +82,29 @@ export class BotApiService {
     }
   }
 
-  /** Premium emoji status (custom_emoji_id) of a user. Best-effort, cached. */
-  async getUserEmojiStatus(userId: number): Promise<string | undefined> {
-    if (!this.custom) return undefined
+  /**
+   * Premium emoji status (custom_emoji_id) of a user. Best-effort, cached —
+   * failures too: it's decoration, and a struggling server must not stall a
+   * 50-message quote for seconds per sender while the chat waits.
+   */
+  getUserEmojiStatus(userId: number): Promise<string | undefined> {
+    if (!this.custom) return Promise.resolve(undefined)
     const cached = this.statusCache.get(userId)
-    if (cached) return cached.status
-    try {
-      const info = await this.call<ApiUserInfo>('getUserInfo', { user_id: userId })
-      const status = info.emoji_status_custom_emoji_id
-      this.statusCache.set(userId, { status })
-      return status
-    } catch (err) {
-      log.debug({ err, userId }, 'getUserInfo failed')
-      return undefined
-    }
+    if (cached) return Promise.resolve(cached.status)
+    const pending = this.statusInFlight.get(userId)
+    if (pending) return pending
+    const p = this.call<ApiUserInfo>('getUserInfo', { user_id: userId }, 2_500)
+      .then((info) => info.emoji_status_custom_emoji_id)
+      .catch((err: unknown) => {
+        log.debug({ err, userId }, 'getUserInfo failed')
+        return undefined
+      })
+      .then((status) => {
+        this.statusCache.set(userId, { status })
+        this.statusInFlight.delete(userId)
+        return status
+      })
+    this.statusInFlight.set(userId, p)
+    return p
   }
 }

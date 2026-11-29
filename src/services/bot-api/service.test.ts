@@ -63,4 +63,22 @@ describe('BotApiService.getUserEmojiStatus', () => {
     const fetchFn = vi.fn<typeof fetch>(async () => jsonResponse({ ok: false, error_code: 404, description: 'Not Found' }))
     await expect(service(fetchFn).getUserEmojiStatus(1)).resolves.toBeUndefined()
   })
+
+  it('remembers a failure — a struggling server is not asked again per message', async () => {
+    const fetchFn = vi.fn<typeof fetch>(async () => {
+      throw new Error('timeout')
+    })
+    const svc = service(fetchFn)
+    await expect(svc.getUserEmojiStatus(3)).resolves.toBeUndefined()
+    await expect(svc.getUserEmojiStatus(3)).resolves.toBeUndefined()
+    expect(fetchFn).toHaveBeenCalledTimes(1)
+  })
+
+  it('shares one in-flight lookup between concurrent callers', async () => {
+    const fetchFn = vi.fn<typeof fetch>(async () => jsonResponse({ ok: true, result: { emoji_status_custom_emoji_id: '7' } }))
+    const svc = service(fetchFn)
+    const [a, b] = await Promise.all([svc.getUserEmojiStatus(4), svc.getUserEmojiStatus(4)])
+    expect([a, b]).toEqual(['7', '7'])
+    expect(fetchFn).toHaveBeenCalledTimes(1)
+  })
 })

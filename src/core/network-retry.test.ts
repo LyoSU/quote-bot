@@ -108,7 +108,7 @@ describe('networkRetry', () => {
     const prev = vi.fn().mockRejectedValue(timeoutError())
     const call = networkRetry()
 
-    await expect(call(prev, 'sendSticker', {}, signal())).rejects.toBeInstanceOf(HttpError)
+    await expect(call(prev, 'sendSticker', { chat_id: 1, sticker: 'x' }, signal())).rejects.toBeInstanceOf(HttpError)
     expect(prev).toHaveBeenCalledTimes(1)
   })
 
@@ -116,7 +116,7 @@ describe('networkRetry', () => {
     const prev = vi.fn().mockRejectedValue(httpError('reset', 'ECONNRESET'))
     const call = networkRetry()
 
-    await expect(call(prev, 'sendMessage', {}, signal())).rejects.toBeInstanceOf(HttpError)
+    await expect(call(prev, 'sendMessage', { chat_id: 1, text: 'x' }, signal())).rejects.toBeInstanceOf(HttpError)
     expect(prev).toHaveBeenCalledTimes(1)
   })
 
@@ -124,7 +124,7 @@ describe('networkRetry', () => {
     const prev = vi.fn().mockRejectedValueOnce(httpError()).mockResolvedValue(OK)
     const call = networkRetry()
 
-    const promise = call(prev, 'sendSticker', {}, signal())
+    const promise = call(prev, 'sendSticker', { chat_id: 1, sticker: 'x' }, signal())
     await vi.advanceTimersByTimeAsync(1_000)
 
     await expect(promise).resolves.toBe(OK)
@@ -135,7 +135,7 @@ describe('networkRetry', () => {
     const prev = vi.fn().mockRejectedValueOnce(timeoutError()).mockResolvedValue(OK)
     const call = networkRetry()
 
-    const promise = call(prev, 'editMessageText', {}, signal())
+    const promise = call(prev, 'editMessageText', { chat_id: 1, message_id: 1, text: 'x' }, signal())
     await vi.advanceTimersByTimeAsync(1_000)
 
     await expect(promise).resolves.toBe(OK)
