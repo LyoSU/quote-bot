@@ -25,6 +25,12 @@ export interface NetworkRetryOptions {
  *   - after `attempts` retries the error is rethrown — handlers fail into the
  *     error boundary, getUpdates falls back to the runner's own retry loop.
  *
+ * Calls that create something (`send*`, `forward*`, `copy*`, `create*`, `add*`,
+ * `refund*`) are retried only when the request provably never left: the
+ * connection was refused or the host didn't resolve. A timeout or a dropped
+ * connection may come after Telegram already acted — retrying those turned
+ * one slow `sendSticker` into several identical stickers.
+ *
  * Install BELOW auto-retry (auto-retry must have `rethrowHttpErrors: true`,
  * or it would swallow what we rethrow). Telegram-level errors (429, 5xx) are
  * not touched here — that stays auto-retry's job.
@@ -42,6 +48,10 @@ export function networkRetry(options: NetworkRetryOptions = {}): Transformer {
       } catch (err) {
         if (!(err instanceof HttpError)) throw err
         networkErrorsTotal.inc({ method })
+        if (NON_IDEMPOTENT.test(method) && !neverSent(err)) {
+          log.warn({ method, err: err.message }, 'Bot API call failed after it may have been sent, not retrying')
+          throw err
+        }
         if (attempt >= attempts || signal?.aborted === true) {
           log.warn({ method, attempt, err: err.message }, 'Bot API unreachable, giving up')
           throw err
@@ -56,6 +66,18 @@ export function networkRetry(options: NetworkRetryOptions = {}): Transformer {
       }
     }
   }
+}
+
+/** Methods whose repeat would duplicate a side effect (a message, a pack, a refund). */
+const NON_IDEMPOTENT = /^(send|forward|copy|create|add|refund)/
+
+/** Connection-level failures that happen before a single byte is sent. */
+const NEVER_SENT_CODES = new Set(['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN'])
+
+/** True when the request can't have reached the server (node-fetch puts the system code on `code`). */
+function neverSent(err: HttpError): boolean {
+  const cause = err.error as { code?: unknown } | undefined
+  return typeof cause?.code === 'string' && NEVER_SENT_CODES.has(cause.code)
 }
 
 /** Abortable pause; resolves `true` when the signal aborted the wait. */

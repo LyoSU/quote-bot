@@ -8,8 +8,13 @@ const OK = { ok: true as const, result: true }
 /** grammY types the signal via its abort-controller shim — boundary cast. */
 type ApiSignal = NonNullable<Parameters<Transformer>[3]>
 
-function httpError(message = 'fetch failed'): HttpError {
-  return new HttpError(message, new Error('ECONNREFUSED'))
+function httpError(message = 'fetch failed', code = 'ECONNREFUSED'): HttpError {
+  return new HttpError(message, Object.assign(new Error(code), { code }))
+}
+
+/** grammY's own timeout: a plain Error, no system code. */
+function timeoutError(): HttpError {
+  return new HttpError("Network request for 'sendSticker' failed!", new Error("Request to 'sendSticker' timed out after 20 seconds"))
 }
 
 function signal(controller = new AbortController()): ApiSignal {
@@ -97,5 +102,43 @@ describe('networkRetry', () => {
 
     await expect(promise).rejects.toBeInstanceOf(HttpError)
     expect(prev).toHaveBeenCalledTimes(1) // no retry after abort
+  })
+
+  it('never retries a send that timed out — Telegram may have delivered it', async () => {
+    const prev = vi.fn().mockRejectedValue(timeoutError())
+    const call = networkRetry()
+
+    await expect(call(prev, 'sendSticker', {}, signal())).rejects.toBeInstanceOf(HttpError)
+    expect(prev).toHaveBeenCalledTimes(1)
+  })
+
+  it('never retries a send after a reset connection', async () => {
+    const prev = vi.fn().mockRejectedValue(httpError('reset', 'ECONNRESET'))
+    const call = networkRetry()
+
+    await expect(call(prev, 'sendMessage', {}, signal())).rejects.toBeInstanceOf(HttpError)
+    expect(prev).toHaveBeenCalledTimes(1)
+  })
+
+  it('retries a send whose connection was refused (it never left)', async () => {
+    const prev = vi.fn().mockRejectedValueOnce(httpError()).mockResolvedValue(OK)
+    const call = networkRetry()
+
+    const promise = call(prev, 'sendSticker', {}, signal())
+    await vi.advanceTimersByTimeAsync(1_000)
+
+    await expect(promise).resolves.toBe(OK)
+    expect(prev).toHaveBeenCalledTimes(2)
+  })
+
+  it('still retries idempotent calls after a timeout', async () => {
+    const prev = vi.fn().mockRejectedValueOnce(timeoutError()).mockResolvedValue(OK)
+    const call = networkRetry()
+
+    const promise = call(prev, 'editMessageText', {}, signal())
+    await vi.advanceTimersByTimeAsync(1_000)
+
+    await expect(promise).resolves.toBe(OK)
+    expect(prev).toHaveBeenCalledTimes(2)
   })
 })
