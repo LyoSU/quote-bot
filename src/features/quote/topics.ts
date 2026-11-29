@@ -119,6 +119,18 @@ export function resolveTopic(msg: TopicMessageLike): QuoteTopic | undefined {
 }
 
 /**
+ * True when `m` lies in the same forum topic as `anchor`, so a `/q <n>` range
+ * stays in one discussion: the anchor's topic, or — for an anchor outside any
+ * topic (General, or a group without topics) — no topic. Keyed on
+ * `is_topic_message`: in a plain supergroup `message_thread_id` marks a reply
+ * thread, not a topic, and must not split a range.
+ */
+export function inSameTopic(anchor: TopicMessageLike, m: TopicMessageLike): boolean {
+  if (!anchor.is_topic_message) return !m.is_topic_message
+  return Boolean(m.is_topic_message) && m.message_thread_id === anchor.message_thread_id
+}
+
+/**
  * A topic header is shown once per run: consecutive messages of the same
  * topic keep it only on the first one.
  */

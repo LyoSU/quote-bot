@@ -5,7 +5,7 @@ import { hasAnyMedia } from './extract-media'
 import { hasSpecialContent } from './labels'
 import { hasRichContent, quoteToSelection, type BotApiQuote } from './rich'
 import { hasSpecialTypeContent } from './special-types'
-import { isTopicRoot } from './topics'
+import { inSameTopic, isTopicRoot } from './topics'
 
 /** The subset of the Bot API service the selector needs (kept small for testing). */
 export interface MessageFetcher {
@@ -146,7 +146,13 @@ export async function selectSourceMessages(params: SelectParams): Promise<Select
   const startId = backwards ? firstMessage.message_id - (span - 1) : firstMessage.message_id
   const ids = Array.from({ length: span }, (_, i) => startId + i)
 
-  const fetched = (await fetcher.getMessages(chatId, ids).catch(() => [] as ApiMessage[])).filter(hasContent)
+  const range = await fetcher.getMessages(chatId, ids).catch(() => [] as ApiMessage[])
+  // Consecutive ids interleave every forum topic: keep the anchor's only. The
+  // server's copy of the anchor carries its topic; if it's gone, the trigger
+  // was sent in the same topic.
+  const anchorId = firstMessage.message_id
+  const anchor = range.find((m) => m.message_id === anchorId) ?? trigger
+  const fetched = range.filter((m) => hasContent(m) && inSameTopic(anchor, m))
   const picked = backwards ? fetched.slice(-count) : fetched.slice(0, count)
   const messages: RawMessage[] = await expandAlbums(
     picked.length > 0 ? picked : [firstMessage],
@@ -157,7 +163,6 @@ export async function selectSourceMessages(params: SelectParams): Promise<Select
   // The selection belongs to the replied message — in a backwards range
   // that's the LAST of the fetched ids, not messages[0].
   if (selection) {
-    const anchorId = firstMessage.message_id
     const i = messages.findIndex((m) => m.message_id === anchorId)
     if (i !== -1) messages[i] = { ...messages[i], selection }
   }

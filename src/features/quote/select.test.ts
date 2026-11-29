@@ -362,3 +362,38 @@ describe('selectSourceMessages', () => {
     expect(sel.messages[2]?.selection?.text).toBe('part')
   })
 })
+
+describe('selectSourceMessages forum topics', () => {
+  const inTopic = (id: number, thread: number): ApiMessage =>
+    ({ message_id: id, date: 0, text: `m${id}`, is_topic_message: true, message_thread_id: thread }) as ApiMessage
+
+  it("keeps a range inside the anchor's topic", async () => {
+    const td = fetcher([inTopic(10, 5), inTopic(11, 7), inTopic(12, 5), inTopic(13, 7), inTopic(14, 5), inTopic(15, 5)])
+    const sel = await selectSourceMessages({
+      trigger: trigger({ reply_to_message: reply, is_topic_message: true, message_thread_id: 5 } as Partial<Trigger>),
+      chatId: -100,
+      isPrivate: false,
+      isGuest: false,
+      count: 3,
+      fetcher: td,
+    })
+    expect(sel.messages.map((m) => m.message_id)).toEqual([10, 12, 14])
+  })
+
+  it('keeps a General-topic range out of the named topics', async () => {
+    const td = fetcher([
+      { message_id: 10, date: 0, text: 'a' },
+      inTopic(11, 7),
+      { message_id: 12, date: 0, text: 'c' },
+    ])
+    const sel = await selectSourceMessages({
+      trigger: trigger({ reply_to_message: reply }),
+      chatId: -100,
+      isPrivate: false,
+      isGuest: false,
+      count: 2,
+      fetcher: td,
+    })
+    expect(sel.messages.map((m) => m.message_id)).toEqual([10, 12])
+  })
+})
