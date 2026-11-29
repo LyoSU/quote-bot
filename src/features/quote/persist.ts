@@ -4,6 +4,7 @@ import { Counter, Quote } from '../../db/models'
 import { trackMember } from '../../db/member-tracker'
 import { logger } from '../../core/logger'
 import type { QuoteFormat, QuoteMessage, QuoteType } from '../../services/quote-api/types'
+import { anonymizeForArchive } from './anonymize'
 import { denormalizeQuote, type DenormalizeContext } from './denormalize'
 
 const log = logger.child({ module: 'quote-persist' })
@@ -55,6 +56,8 @@ export interface PersistQuoteParams {
   payload: QuotePayload
   ctxMessage: DenormalizeContext
   privacy: boolean
+  /** Ids the archived payload must not identify (assemble's `privateIds`). */
+  privateIds?: number[]
   rateEnabled: boolean
   /** Whether to archive text/authors (group `settings.archive.storeText`). */
   storeText: boolean
@@ -113,7 +116,7 @@ export async function persistQuote(params: PersistQuoteParams): Promise<void> {
     if (params.storeText) {
       const bytes = Buffer.byteLength(JSON.stringify(params.payload), 'utf8')
       if (bytes <= PAYLOAD_BYTES_CAP) {
-        doc.payload = params.payload
+        doc.payload = { ...params.payload, messages: anonymizeForArchive(params.payload.messages, params.privateIds ?? []) }
         const denorm = denormalizeQuote(params.payload.messages, params.ctxMessage, {
           privacy: params.privacy,
         })

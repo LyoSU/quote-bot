@@ -94,6 +94,12 @@ export interface AssembledQuote {
   messages: QuoteMessage[]
   /** True if any quoted user (or the group) requested privacy. */
   privacy: boolean
+  /**
+   * Ids shown in the quote (authors, forward origins, reply authors) that
+   * must not be identifiable in the archived payload: private users, or
+   * everyone under group privacy. See anonymize.ts.
+   */
+  privateIds: number[]
 }
 
 function isForwarded(raw: RawMessage): boolean {
@@ -231,6 +237,10 @@ export async function assembleQuoteMessages(
   const labels = deps.labels ?? DEFAULT_LABELS
   let privacy = deps.groupPrivacy
   let lastSenderId: number | null = null
+  const privateIds = new Set<number>()
+  const markPrivate = (id: number | undefined, isPrivate: boolean): void => {
+    if ((isPrivate || deps.groupPrivacy) && typeof id === 'number' && id !== 0 && !isSyntheticId(id)) privateIds.add(id)
+  }
 
   const messages: QuoteMessage[] = []
 
@@ -308,9 +318,6 @@ export async function assembleQuoteMessages(
     const effectiveSenderId = groupForwarder?.id ?? from.id ?? null
     const isFirstInStreak = lastSenderId === null || effectiveSenderId !== lastSenderId
 
-    // Quote-level privacy: any quoted user (or the group) can request it.
-    if (fromPrivate) privacy = true
-
     const forward = forwarded && !attributeToOrigin ? buildForward(raw, labels) : undefined
     const displayFromBase: Sender = groupForwarder
       ? {
@@ -323,6 +330,11 @@ export async function assembleQuoteMessages(
       : from
     // A private user is drawn with initials only: no photo, no emoji status.
     const displayPrivate = groupForwarder ? await isPrivateUser(groupForwarder.id) : fromPrivate
+    // Quote-level privacy: any quoted user (or the group) can request it — the
+    // original author and the forwarder the quote is shown under alike.
+    if (fromPrivate || displayPrivate) privacy = true
+    markPrivate(from.id, fromPrivate)
+    markPrivate(displayFromBase.id, displayPrivate)
     const displayFrom = await withColors(
       displayPrivate ? { ...displayFromBase, photo: undefined, emoji_status: undefined } : await withPhoto(displayFromBase),
     )
@@ -334,13 +346,16 @@ export async function assembleQuoteMessages(
     // Owners/admins without a custom title still get Telegram's default label.
     const tagText = authorTag ?? (authorRole ? deps.roleLabels?.[authorRole] : undefined)
 
+    const replyFrom =
+      deps.showReply && raw.reply_to_message
+        ? await resolveReplyFromWithColors(raw.reply_to_message, deps, withColors)
+        : null
+    if (replyFrom) markPrivate(replyFrom.id, await isPrivateUser(replyFrom.id))
+
     const message = buildQuoteMessage({
       source: raw,
       from: displayFrom,
-      replyFrom:
-        deps.showReply && raw.reply_to_message
-          ? await resolveReplyFromWithColors(raw.reply_to_message, deps, withColors)
-          : null,
+      replyFrom,
       isFirstInStreak,
       showReply: deps.showReply,
       forward,
@@ -367,7 +382,7 @@ export async function assembleQuoteMessages(
     if (messages[i]!.chatId === messages[i + 1]!.chatId) messages[i]!.avatar = false
   }
 
-  return { messages, privacy }
+  return { messages, privacy, privateIds: [...privateIds] }
 }
 
 /** Ids whose profile photo the quote may need: the author and, for a forward shown under the forwarder, the forwarder. */

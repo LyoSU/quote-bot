@@ -1,5 +1,15 @@
-import { describe, it, expect } from 'vitest'
-import { membershipIds } from './persist'
+import { describe, it, expect, vi } from 'vitest'
+import { Types } from 'mongoose'
+
+vi.mock('../../db/models', () => ({
+  Quote: { create: vi.fn(async () => ({})) },
+  Counter: { findOneAndUpdate: vi.fn(() => ({ lean: async () => ({ seq: 1 }) })) },
+}))
+vi.mock('../../db/member-tracker', () => ({ trackMember: vi.fn() }))
+
+import { membershipIds, persistQuote } from './persist'
+import { Quote } from '../../db/models'
+import { trackMember } from '../../db/member-tracker'
 import type { QuoteMessage } from '../../services/quote-api/types'
 
 const m = (over: Partial<QuoteMessage> = {}): QuoteMessage => ({ from: { id: 1, name: 'A' }, ...over })
@@ -31,5 +41,32 @@ describe('membershipIds', () => {
       m({ from: { id: -123, name: 'Hidden' } }),
     ]
     expect(membershipIds(msgs, 10)).toEqual([10])
+  })
+})
+
+describe('persistQuote archive payload', () => {
+  it("stores a private sender anonymized, but still tracks their membership", async () => {
+    vi.mocked(Quote.create).mockClear()
+    vi.mocked(trackMember).mockClear()
+    const group = { _id: new Types.ObjectId() } as never
+    const messages: QuoteMessage[] = [{ message_id: 4, chatId: 5, text: 'hi', from: { id: 5, name: 'Pat', username: 'pat', photo: false } }]
+    await persistQuote({
+      group,
+      fileId: 'f',
+      fileUniqueId: 'u',
+      localId: 1,
+      payload: { version: 1, messages, backgroundColor: '', emojiBrand: '', scale: 2, width: 512, height: 768, type: 'quote', format: 'webp' },
+      ctxMessage: { chat: { id: -100 } },
+      privacy: true,
+      privateIds: [5],
+      rateEnabled: false,
+      storeText: true,
+    })
+    const doc = vi.mocked(Quote.create).mock.calls[0]![0] as unknown as { payload: { messages: QuoteMessage[] }; authors: unknown[] }
+    expect(doc.authors).toEqual([])
+    expect(doc.payload.messages[0]!.from!.id).not.toBe(5)
+    expect(doc.payload.messages[0]!.from!.username).toBeUndefined()
+    expect(messages[0]!.from!.id).toBe(5) // the caller's messages aren't mutated
+    expect(trackMember).toHaveBeenCalledWith(expect.anything(), 5)
   })
 })

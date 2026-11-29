@@ -66,6 +66,38 @@ describe('assembleQuoteMessages', () => {
     expect(out.privacy).toBe(true)
   })
 
+  it('lists every identity the archive must not keep under groupPrivacy', async () => {
+    const out = await assembleQuoteMessages([msg()], deps({ groupPrivacy: true }))
+    expect(out.privateIds).toEqual([1])
+  })
+
+  it('lists no ids when nobody is private', async () => {
+    const out = await assembleQuoteMessages([msg()], deps())
+    expect(out.privateIds).toEqual([])
+  })
+
+  it('marks privacy when the displayed forwarder is private (not only the origin)', async () => {
+    // A private member forwards a non-private outsider: the quote is shown (and
+    // would be indexed) under the forwarder.
+    const isUserPrivate = vi.fn(async (id: number) => id === 5)
+    const m = msg({
+      from: { id: 5, first_name: 'Fwd' },
+      forward_origin: { type: 'user', sender_user: { id: 9, first_name: 'Orig' } },
+    })
+    const out = await assembleQuoteMessages([m], deps({ isUserPrivate }))
+    expect(out.messages[0]?.from?.id).toBe(5)
+    expect(out.privacy).toBe(true)
+    expect(out.privateIds).toEqual([5])
+  })
+
+  it("lists a private reply author shown in the reply block", async () => {
+    const isUserPrivate = vi.fn(async (id: number) => id === 7)
+    const m = msg({ reply_to_message: { message_id: 0, text: 'r', from: { id: 7, first_name: 'R' } } as never })
+    const out = await assembleQuoteMessages([m], deps({ isUserPrivate, showReply: true }))
+    expect(out.privateIds).toEqual([7])
+    expect(out.privacy).toBe(false) // the reply author isn't a quote author
+  })
+
   it('adds a forward label in groups', async () => {
     const m = msg({ forward_origin: { type: 'hidden_user', sender_user_name: 'Ghost' } })
     const out = await assembleQuoteMessages([m], deps())

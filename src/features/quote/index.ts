@@ -445,6 +445,7 @@ async function renderQuote(
         payload,
         ctxMessage,
         privacy: assembled.privacy,
+        privateIds: assembled.privateIds,
         rateEnabled,
         storeText,
       })
@@ -458,6 +459,7 @@ async function renderQuote(
         payload,
         ctxMessage,
         privacy: assembled.privacy,
+        privateIds: assembled.privateIds,
         rateEnabled: false,
         storeText: true,
         // The chat the bot was summoned in is the guest message's own `chat`

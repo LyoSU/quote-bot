@@ -6,7 +6,7 @@ import type { RawMessage } from './assemble'
 // Heavy collaborators are stubbed; the real send.ts runs so we can observe the
 // reply markup that actually reaches the chat.
 vi.mock('./assemble', () => ({
-  assembleQuoteMessages: vi.fn(async () => ({ messages: [{ from: { id: 1, name: 'A' } }], privacy: [] })),
+  assembleQuoteMessages: vi.fn(async () => ({ messages: [{ from: { id: 1, name: 'A' } }], privacy: false, privateIds: [] })),
 }))
 vi.mock('./persist', () => ({ persistQuote: vi.fn() }))
 vi.mock('../../db/repositories/group-repository', () => ({ incrementQuoteCounter: vi.fn(async () => 5) }))
