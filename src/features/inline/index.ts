@@ -87,11 +87,14 @@ inlineFeature.on('inline_query', async (ctx) => {
     return
   }
 
+  // Legacy votes hold raw string ids and `rate.votes` is Mixed (no casting),
+  // so match both stored forms — the same rule the vote toggle applies.
+  const voter = { $in: [ctx.user._id, ctx.user._id.toString()] }
   const liked = await Quote.find({
     // The broad vote predicate uses the existing { rate.votes.vote, rate.score }
     // index; the numeric-path predicate restricts the result to up-votes.
-    'rate.votes.vote': ctx.user._id,
-    'rate.votes.0.vote': ctx.user._id,
+    'rate.votes.vote': voter,
+    'rate.votes.0.vote': voter,
     ...wordFilter,
   })
     .select(RESULT_FIELDS)

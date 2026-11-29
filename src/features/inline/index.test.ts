@@ -97,13 +97,16 @@ describe('inline search handler', () => {
     vi.mocked(Quote.find).mockReturnValue(findQuery as never)
   })
 
+  // Legacy votes hold raw string ids (rate.votes is Mixed — no casting), so both forms must match.
+  const voter = { $in: [userId, userId.toString()] }
+
   it('filters liked stickers in Mongo before pagination and keeps results personal', async () => {
     const quoteId = new Types.ObjectId()
     findQuery.lean.mockResolvedValue([{ _id: quoteId, file_id: 'sticker', rate: { votes: [], score: 5 } }])
     const { ctx, answer } = context('hello Daniella', '50')
     await inlineFeature.middleware()(ctx, async () => {})
     expect(Quote.find).toHaveBeenCalledWith({
-      'rate.votes.vote': userId, 'rate.votes.0.vote': userId, ...inlineWordFilter('hello Daniella'),
+      'rate.votes.vote': voter, 'rate.votes.0.vote': voter, ...inlineWordFilter('hello Daniella'),
     })
     expect(findQuery.skip).toHaveBeenCalledWith(50)
     expect(findQuery.select).toHaveBeenCalledWith({ file_id: 1, rate: 1 })
@@ -118,7 +121,7 @@ describe('inline search handler', () => {
     findQuery.lean.mockResolvedValue(Array.from({ length: 50 }, () => ({ _id: new Types.ObjectId(), file_id: 'sticker' })))
     const { ctx, answer } = context('')
     await inlineFeature.middleware()(ctx, async () => {})
-    expect(Quote.find).toHaveBeenCalledWith({ 'rate.votes.vote': userId, 'rate.votes.0.vote': userId })
+    expect(Quote.find).toHaveBeenCalledWith({ 'rate.votes.vote': voter, 'rate.votes.0.vote': voter })
     expect(answer.mock.calls[0]![1]).toMatchObject({ is_personal: true, next_offset: '50' })
   })
 
