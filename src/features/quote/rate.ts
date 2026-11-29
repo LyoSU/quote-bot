@@ -18,33 +18,6 @@ export function ensureVotes(quote: Pick<QuoteDoc, 'rate'>): Vote[] {
 }
 
 /**
- * Toggles `userId`'s vote on `rateName` (mutating `votes` in place) and returns
- * what happened. Comparison is string-based so it works whether stored votes
- * are ObjectIds (new) or raw strings (legacy). Pure → unit-tested.
- */
-export function applyVote(
-  votes: Vote[],
-  userId: Types.ObjectId | string,
-  rateName: string,
-): 'rated' | 'back' | null {
-  const userIdStr = userId.toString()
-  let result: 'rated' | 'back' | null = null
-  for (const rate of votes) {
-    const idx = rate.vote.findIndex((v) => String(v) === userIdStr)
-    if (idx > -1) rate.vote.splice(idx, 1)
-    if (rate.name === rateName) {
-      if (idx > -1) {
-        result = 'back'
-      } else {
-        result = 'rated'
-        rate.vote.push(userId)
-      }
-    }
-  }
-  return result
-}
-
-/**
  * Builds an aggregation-pipeline update that toggles `userId`'s vote on
  * `rateName` entirely server-side. The previous read-then-`$set` path lost one
  * of two simultaneous votes — each writer re-`$set` the whole array from its
@@ -52,10 +25,9 @@ export function applyVote(
  * from the live `$rate.votes` inside the update makes concurrent votes on the
  * same quote compose instead of clobber.
  *
- * Semantics are identical to {@link applyVote}: the caller is pulled from both
- * buckets, then re-added to the tapped bucket only if they weren't already in
- * it (tap same → retract, tap other → move). Vote elements are `$toString`-
- * compared so it works whether ids were stored as ObjectIds (new) or raw
+ * Semantics: the caller is pulled from both buckets, then re-added to the
+ * tapped bucket only if they weren't already in it (tap same → retract, tap
+ * other → move). Vote elements are `$toString`-compared so it works whether ids were stored as ObjectIds (new) or raw
  * strings (legacy), and the array is rebuilt as exactly the two 👍/👎 buckets
  * in fixed order so missing/short legacy `rate.votes` are repaired in place
  * (matching {@link ensureVotes}). `$ifNull` guards keep the path valid when
@@ -103,8 +75,8 @@ export function buildVoteUpdate(userId: Types.ObjectId | string, rateName: strin
  * write is a single atomic aggregation-pipeline update ({@link buildVoteUpdate})
  * instead of a full-document `save()`/read-modify-`$set`, sidestepping Mongoose
  * VersionErrors and the lost-update race under concurrent votes on one quote.
- * The pre-read only decides the toast text + supplies fallback counts; the
- * post-update doc is authoritative for the keyboard.
+ * The committed doc decides both the toast and the keyboard; a failed write
+ * shows neither, so a vote that didn't stick never looks counted.
  */
 async function handleRate(ctx: BotContext, kind: 'rate' | 'irate'): Promise<void> {
   const userId = ctx.user?._id
@@ -113,41 +85,40 @@ async function handleRate(ctx: BotContext, kind: 'rate' | 'irate'): Promise<void
     return
   }
 
-  let quote: QuoteDoc | null
+  let filter: Record<string, unknown>
   let rateName: string
 
   if (kind === 'irate') {
     const id = ctx.match?.[1]
     rateName = ctx.match?.[2] ?? ''
     if (!id || !Types.ObjectId.isValid(id)) return
-    quote = await Quote.findById(id).lean<QuoteDoc>().catch(() => null)
+    filter = { _id: id }
   } else {
     rateName = ctx.match?.[1] ?? ''
     const msg = ctx.callbackQuery?.message
     const uniqueId = msg?.sticker?.file_unique_id ?? msg?.document?.file_unique_id
     if (!uniqueId) return
-    quote = await Quote.findOne({ file_unique_id: uniqueId }).lean<QuoteDoc>().catch(() => null)
+    filter = { file_unique_id: uniqueId }
   }
+
+  // Only what the keyboard and app link need — never the archived payload.
+  const quote = await Quote.findOneAndUpdate(filter, buildVoteUpdate(userId, rateName), {
+    new: true,
+    projection: { group: 1, local_id: 1, rate: 1 },
+  })
+    .lean<QuoteDoc>()
+    .catch(() => null)
 
   if (!quote) {
     await ctx.answerCallbackQuery().catch(() => {})
     return
   }
 
-  // The pre-read only drives the toast text (best-effort — the atomic write
-  // below is what actually decides the stored state) and supplies fallback
-  // counts if the write can't hand back a fresh doc.
-  const votes = ensureVotes(quote)
-  const outcome = applyVote(votes, userId, rateName)
-  const resultText =
-    outcome === 'back' ? ctx.t('rate-vote-back') : outcome === 'rated' ? ctx.t('rate-vote-rated', { rateName }) : ''
-
-  const updated = await Quote.findOneAndUpdate({ _id: quote._id }, buildVoteUpdate(userId, rateName), { new: true })
-    .lean<QuoteDoc>()
-    .catch(() => null)
-  const persisted = updated ? ensureVotes(updated) : votes
-
-  await ctx.answerCallbackQuery(resultText ? { text: resultText } : undefined).catch(() => {})
+  const persisted = ensureVotes(quote)
+  const rated = persisted.some((r) => r.name === rateName && r.vote.some((v) => String(v) === userId.toString()))
+  await ctx
+    .answerCallbackQuery({ text: rated ? ctx.t('rate-vote-rated', { rateName }) : ctx.t('rate-vote-back') })
+    .catch(() => {})
 
   const up = persisted[0]!.vote.length
   const down = persisted[1]!.vote.length
@@ -162,7 +133,7 @@ async function handleRate(ctx: BotContext, kind: 'rate' | 'irate'): Promise<void
     kb.text(`👍 ${up || ''}`.trim(), 'rate:👍').text(`👎 ${down || ''}`.trim(), 'rate:👎')
     // The app link shares the vote row; a vote can crown the quote #1 of the
     // week, so the label is recomputed from the post-update score.
-    const link = await resolveQuoteLink(ctx, updated ?? quote).catch(() => undefined)
+    const link = await resolveQuoteLink(ctx, quote).catch(() => undefined)
     if (link) {
       kb.url(link.label, link.url)
     } else if (!ctx.group) {

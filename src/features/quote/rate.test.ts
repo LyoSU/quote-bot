@@ -1,48 +1,11 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
+import { Composer } from 'grammy'
 import { Types } from 'mongoose'
-import { applyVote, buildVoteUpdate, ensureVotes } from './rate'
 
-const votes = () => [
-  { name: '👍', vote: [] as (Types.ObjectId | string)[] },
-  { name: '👎', vote: [] as (Types.ObjectId | string)[] },
-]
-
-describe('applyVote', () => {
-  it('records a new vote', () => {
-    const v = votes()
-    const id = new Types.ObjectId()
-    expect(applyVote(v, id, '👍')).toBe('rated')
-    expect(v[0]!.vote).toHaveLength(1)
-  })
-
-  it('toggles the same vote off', () => {
-    const v = votes()
-    const id = new Types.ObjectId()
-    applyVote(v, id, '👍')
-    expect(applyVote(v, id, '👍')).toBe('back')
-    expect(v[0]!.vote).toHaveLength(0)
-  })
-
-  it('moves a vote from 👍 to 👎', () => {
-    const v = votes()
-    const id = new Types.ObjectId()
-    applyVote(v, id, '👍')
-    expect(applyVote(v, id, '👎')).toBe('rated')
-    expect(v[0]!.vote).toHaveLength(0)
-    expect(v[1]!.vote).toHaveLength(1)
-  })
-
-  it('matches legacy string-stored ids (regression: v.equals is not a function)', () => {
-    const id = new Types.ObjectId()
-    const v = [
-      { name: '👍', vote: [id.toString()] as (Types.ObjectId | string)[] }, // legacy string id
-      { name: '👎', vote: [] as (Types.ObjectId | string)[] },
-    ]
-    // Same user taps 👍 again → should remove their (string) vote, not throw.
-    expect(applyVote(v, id, '👍')).toBe('back')
-    expect(v[0]!.vote).toHaveLength(0)
-  })
-})
+vi.mock('../../db/models', () => ({ Quote: { findOneAndUpdate: vi.fn() } }))
+import { Quote } from '../../db/models'
+import type { BotContext } from '../../core/types'
+import { buildVoteUpdate, ensureVotes, registerRate } from './rate'
 
 describe('ensureVotes', () => {
   it('defaults to empty 👍/👎 buckets for a quote without rate data', () => {
@@ -206,5 +169,44 @@ describe('buildVoteUpdate (pipeline semantics)', () => {
     const doc = applyPipeline(applyPipeline(emptyDoc(), a, '👍'), b, '👍')
     expect(bucketVotes(doc, 0)).toHaveLength(2)
     expect((doc.rate as { score: number }).score).toBe(2)
+  })
+})
+
+describe('rate handler', () => {
+  const quoteId = new Types.ObjectId()
+  const userId = new Types.ObjectId()
+  const lean = (value: unknown) => ({ lean: () => (value instanceof Error ? Promise.reject(value) : Promise.resolve(value)) })
+  const tap = async (data: string) => {
+    const answerCallbackQuery = vi.fn(async () => true)
+    const editMessageReplyMarkup = vi.fn(async () => true)
+    const callbackQuery = { id: '1', data, chat_instance: '1', from: { id: 1 } }
+    const ctx = {
+      update: { update_id: 1, callback_query: callbackQuery },
+      callbackQuery,
+      user: { _id: userId },
+      me: { username: 'bot' },
+      t: (k: string) => k,
+      answerCallbackQuery,
+      editMessageReplyMarkup,
+    } as unknown as BotContext
+    const composer = new Composer<BotContext>()
+    registerRate(composer)
+    await composer.middleware()(ctx, async () => {})
+    return { answerCallbackQuery, editMessageReplyMarkup }
+  }
+  const stored = (up: unknown[]) => ({ _id: quoteId, rate: { votes: [{ name: '👍', vote: up }, { name: '👎', vote: [] }], score: up.length } })
+
+  it('a failed vote write shows no success toast and leaves the keyboard alone', async () => {
+    vi.mocked(Quote.findOneAndUpdate).mockReturnValue(lean(new Error('write failed')) as never)
+    const { answerCallbackQuery, editMessageReplyMarkup } = await tap(`irate:${quoteId}:👍`)
+    expect(answerCallbackQuery).toHaveBeenCalledWith()
+    expect(editMessageReplyMarkup).not.toHaveBeenCalled()
+  })
+
+  it('derives the toast and counts from the committed document', async () => {
+    vi.mocked(Quote.findOneAndUpdate).mockReturnValue(lean(stored([userId])) as never)
+    const { answerCallbackQuery, editMessageReplyMarkup } = await tap(`irate:${quoteId}:👍`)
+    expect(answerCallbackQuery).toHaveBeenCalledWith({ text: 'rate-vote-rated' })
+    expect(JSON.stringify(editMessageReplyMarkup.mock.calls[0])).toContain('👍 1')
   })
 })
