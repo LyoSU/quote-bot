@@ -5,6 +5,7 @@ import { updateUserSettings } from '../../db/repositories/user-repository'
 import { updateGroupSettings } from '../../db/repositories/group-repository'
 import { freshSettings } from '../../middlewares/fresh-settings'
 import { Quote } from '../../db/models'
+import { setGabFrequency } from '../../services/gab'
 import { replyPrivately } from '../../helpers/ephemeral'
 import { buildBackgroundColor, DEFAULT_BACKGROUND, parseColor } from '../quote/color'
 
@@ -107,7 +108,10 @@ settingsFeature.hears(/^\/qrate\b/i, onlyGroup, onlyAdmin, freshSettings, async 
 // /qgab <n> — random-quote frequency (group only).
 settingsFeature.hears(/^\/qgab(?:@\S+)?\s+(\d+)/i, onlyGroup, onlyAdmin, async (ctx) => {
   const gab = parseInt(ctx.match?.[1] ?? '0', 10)
-  if (ctx.group) await updateGroupSettings(ctx.group, { 'settings.randomQuoteGab': gab })
+  if (ctx.group) {
+    await updateGroupSettings(ctx.group, { 'settings.randomQuoteGab': gab })
+    setGabFrequency(ctx.group.group_id, gab)
+  }
   await replyHtml(ctx, ctx.t('random-gab', { gab }))
 })
 

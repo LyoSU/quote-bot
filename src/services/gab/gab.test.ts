@@ -7,7 +7,7 @@ vi.mock('../../db/models', () => ({
   },
 }))
 
-import { considerGab, recordActivity, activeSpeakers } from './index'
+import { considerGab, recordActivity, activeSpeakers, setGabFrequency } from './index'
 
 const tick = (): Promise<void> => new Promise((r) => setTimeout(r, 0))
 
@@ -72,6 +72,29 @@ describe('considerGab', () => {
     recordActivity(chat, 1) // only one speaker
     expect(considerGab(chat)).toBe(false)
     await tick()
+    expect(considerGab(chat)).toBe(false)
+  })
+
+  it('applies a settings change immediately instead of after the cache TTL', async () => {
+    const chat = -1005
+    recordActivity(chat, 1)
+    recordActivity(chat, 2)
+    considerGab(chat)
+    await tick() // cached gab=1
+    setGabFrequency(chat, 0)
+    expect(considerGab(chat)).toBe(false)
+    setGabFrequency(chat, 1)
+    expect(considerGab(chat)).toBe(true)
+  })
+
+  it('discards a load that was in flight when the setting changed', async () => {
+    const chat = -1006
+    recordActivity(chat, 1)
+    recordActivity(chat, 2)
+    expect(considerGab(chat)).toBe(false) // load of the old value (gab=1) starts
+    setGabFrequency(chat, 0)
+    await tick()
+    // The stale gab=1 must not land in the cache; the next call reloads.
     expect(considerGab(chat)).toBe(false)
   })
 })

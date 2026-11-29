@@ -25,6 +25,8 @@ interface GabState {
 /** gab config per group (telegram id), lazily loaded and TTL-refreshed. */
 const stateCache = new LruCache<number, GabState>(20_000, STATE_TTL_MS)
 const loading = new Set<number>()
+/** Loads in flight when the setting changed — their (older) result is dropped. */
+const staleLoads = new Set<number>()
 
 /** Recent speakers per group: telegram chat id → (telegram user id → last seen ms). */
 const activity = new LruCache<number, Map<number, number>>(20_000, ACTIVITY_WINDOW_MS * 2)
@@ -36,13 +38,27 @@ function scheduleLoad(chatId: number): void {
     .select('settings.randomQuoteGab lastRandomQuote')
     .lean<{ settings?: { randomQuoteGab?: number }; lastRandomQuote?: Date }>()
     .then((g) => {
+      if (staleLoads.has(chatId)) return
       stateCache.set(chatId, {
         gab: g?.settings?.randomQuoteGab ?? 0,
         lastFiredAt: g?.lastRandomQuote ? g.lastRandomQuote.getTime() : 0,
       })
     })
     .catch((err) => log.debug({ err, chatId }, 'gab state load failed'))
-    .finally(() => loading.delete(chatId))
+    .finally(() => {
+      loading.delete(chatId)
+      staleLoads.delete(chatId)
+    })
+}
+
+/**
+ * Applies a just-persisted `randomQuoteGab` change to the cached state, so
+ * turning auto-quotes off takes effect now rather than after the cache TTL.
+ */
+export function setGabFrequency(chatId: number, gab: number): void {
+  const st = stateCache.get(chatId)
+  if (st) st.gab = gab
+  if (loading.has(chatId)) staleLoads.add(chatId)
 }
 
 /**

@@ -7,6 +7,7 @@ import { freshSettings, refreshSettings } from '../../middlewares/fresh-settings
 import { deepLink } from '../../helpers/deep-link'
 import { editPanelText, fromRichMessage, replyPrivately, replyRichEphemeral } from '../../helpers/ephemeral'
 import { i18n } from '../../i18n'
+import { setGabFrequency } from '../../services/gab'
 import { DEFAULT_BACKGROUND } from '../quote/color'
 import { DEFAULT_STICKER_EMOJI, QUOTE_BACKDROPS, QUOTE_STYLES, type PartialQuoteMode, type QuoteBackdropPref, type QuoteFormatPref, type QuoteStylePref } from '../quote/render'
 
@@ -198,10 +199,11 @@ const RESET_USER: Record<string, unknown> = {
   'settings.privacy': false,
   'settings.hidden': true,
 }
+const RESET_GAB = 800
 const RESET_GROUP: Record<string, unknown> = {
   ...RESET_USER,
   'settings.rate': true,
-  'settings.randomQuoteGab': 800,
+  'settings.randomQuoteGab': RESET_GAB,
   'settings.archive.storeText': true,
   'settings.appButton': true,
 }
@@ -508,7 +510,10 @@ quoteSettingsMenu.callbackQuery('qs:reset', async (ctx) => {
     await ctx.answerCallbackQuery().catch(() => {})
     return
   }
-  if (ctx.group) await updateGroupSettings(ctx.group, RESET_GROUP, RESET_QUOTE_UNSET)
+  if (ctx.group) {
+    await updateGroupSettings(ctx.group, RESET_GROUP, RESET_QUOTE_UNSET)
+    setGabFrequency(ctx.group.group_id, RESET_GAB)
+  }
   else if (ctx.user) await updateUserSettings(ctx.user, RESET_USER, RESET_QUOTE_UNSET)
   await renderMain(ctx, defaultView(ctx.group ? 'group' : 'user'), true)
   await ctx.answerCallbackQuery({ text: ctx.t('qs-reset-done') }).catch(() => {})
@@ -540,6 +545,7 @@ quoteSettingsMenu.callbackQuery(/^qs:cycle:(partial|format|style|backdrop|brand|
   } else if (key === 'gab' && view.scope === 'group') {
     view.gab = nextGab(view.gab)
     await writeSetting(ctx, 'settings.randomQuoteGab', view.gab)
+    if (ctx.group) setGabFrequency(ctx.group.group_id, view.gab)
   }
   await renderCategory(ctx, CATEGORY_OF[key]!, view, true)
   await ctx.answerCallbackQuery().catch(() => {})
