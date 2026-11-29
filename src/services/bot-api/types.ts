@@ -68,7 +68,6 @@ export interface ApiMediaFile {
   thumbnail?: PhotoSize
 }
 
-/** A fetched message. Only populated fields are present. */
 /** Bot API rich text tree (structural subset; the quote pipeline flattens it). */
 export type JsonRichText =
   | string
@@ -84,6 +83,7 @@ export type JsonRichText =
       button?: { text?: JsonRichText }
     }
 
+/** A fetched message. Only populated fields are present. */
 export interface ApiMessage {
   message_id: number
   date: number
