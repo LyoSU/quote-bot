@@ -20,14 +20,22 @@ export class StickerTooLargeError extends Error {
 export async function downloadTelegramFile(api: Api, fileId: string): Promise<Buffer> {
   const file = await api.getFile(fileId)
   if (!file.file_path) throw new Error('file has no path')
+  // Checked before and while reading, so an oversized file is never buffered whole.
+  if ((file.file_size ?? 0) > MAX_DOWNLOAD_BYTES) throw new Error('file too large')
 
   const url = `${config.BOT_API_ROOT}/file/bot${config.BOT_TOKEN}/${file.file_path}`
   const res = await fetch(url, { signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS) })
-  if (!res.ok) throw new Error(`download failed: HTTP ${res.status}`)
+  if (!res.ok || !res.body) throw new Error(`download failed: HTTP ${res.status}`)
 
-  const buf = Buffer.from(await res.arrayBuffer())
-  if (buf.length > MAX_DOWNLOAD_BYTES) throw new Error('file too large')
-  return buf
+  const chunks: Uint8Array[] = []
+  let size = 0
+  // Leaving the loop early cancels the stream.
+  for await (const chunk of res.body) {
+    size += chunk.length
+    if (size > MAX_DOWNLOAD_BYTES) throw new Error('file too large')
+    chunks.push(chunk)
+  }
+  return Buffer.concat(chunks)
 }
 
 /**
