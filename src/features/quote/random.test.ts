@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { Types } from 'mongoose'
 
-vi.mock('../../db/models', () => ({ Quote: { findOne: vi.fn(), aggregate: vi.fn(), countDocuments: vi.fn(), find: vi.fn() }, Group: {} }))
-import { Quote } from '../../db/models'
-import { buildRandomKeyboard, sampleQuote, shouldOfferGame } from './random'
+vi.mock('../../db/models', () => ({ Quote: { findOne: vi.fn(), aggregate: vi.fn(), countDocuments: vi.fn(), find: vi.fn() }, Group: { updateOne: vi.fn(async () => ({})) } }))
+import { Composer } from 'grammy'
+import { Group, Quote } from '../../db/models'
+import { buildRandomKeyboard, registerRandom, sampleQuote, shouldOfferGame } from './random'
 import type { BotContext } from '../../core/types'
 
 const group = new Types.ObjectId()
@@ -93,5 +94,27 @@ describe('sampleQuote — the full pool', () => {
     find.mockReturnValueOnce(findReturning([]) as never).mockReturnValueOnce(findReturning([quote]) as never)
     expect(await sampleQuote(group, [], () => 0.99)).toBe(quote)
     expect(count).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('auto-gab delivery', () => {
+  it('records nothing as delivered when the sticker send fails', async () => {
+    vi.mocked(Quote.countDocuments).mockResolvedValueOnce(1 as never)
+    const chain = { sort: vi.fn(), skip: vi.fn(), limit: vi.fn(), lean: vi.fn(async () => [{ _id: new Types.ObjectId(), file_id: 'f' }]) }
+    chain.sort.mockReturnValue(chain)
+    chain.skip.mockReturnValue(chain)
+    chain.limit.mockReturnValue(chain)
+    vi.mocked(Quote.find).mockReturnValueOnce(chain as never)
+    const replyWithSticker = vi.fn(async () => {
+      throw new Error('Bad Request: not enough rights to send stickers')
+    })
+    const gabCtx = { ...ctx(), gabTrigger: true, update: { update_id: 1 }, chat: { id: -1, type: 'supergroup' }, replyWithSticker } as unknown as BotContext
+
+    const composer = new Composer<BotContext>()
+    registerRandom(composer)
+    await composer.middleware()(gabCtx, async () => {})
+
+    expect(replyWithSticker).toHaveBeenCalledOnce()
+    expect(Group.updateOne).not.toHaveBeenCalled()
   })
 })

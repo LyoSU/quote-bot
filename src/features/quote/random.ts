@@ -123,8 +123,12 @@ async function sendRandomQuote(
   }
 
   const reply_markup = await buildRandomKeyboard(ctx, quote, { offerGame: opts.offerGame, rng: opts.rng })
-  await ctx.replyWithSticker(quote.file_id, { reply_markup, ...replyParams }).catch(() => {})
-  return true
+  // A rejected send isn't a delivery; considerGab's in-memory stamp still
+  // holds the cooldown, so a failing group can't be retried in a storm.
+  return ctx.replyWithSticker(quote.file_id, { reply_markup, ...replyParams }).then(
+    () => true,
+    () => false,
+  )
 }
 
 export function registerRandom(composer: Composer<BotContext>): void {
