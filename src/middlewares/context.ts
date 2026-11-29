@@ -1,7 +1,7 @@
 import type { NextFunction } from 'grammy'
 import type { BotContext } from '../core/types'
 import { getOrCreateUser } from '../db/repositories/user-repository'
-import { getOrCreateGroup } from '../db/repositories/group-repository'
+import { getOrCreateGroup, migrateGroupChatId } from '../db/repositories/group-repository'
 import { trackMember } from '../db/member-tracker'
 import { statsService } from '../services/stats/stats-service'
 
@@ -14,6 +14,13 @@ import { statsService } from '../services/stats/stats-service'
  * Also measures handler latency for the long-term Stats series.
  */
 export async function contextMiddleware(ctx: BotContext, next: NextFunction): Promise<void> {
+  // Group → supergroup upgrade: move the row before anything resolves the new
+  // chat id (which would upsert a fresh default-settings group). The service
+  // message itself needs no handler.
+  const msg = ctx.message
+  if (msg?.migrate_from_chat_id) return migrateGroupChatId(msg.migrate_from_chat_id, msg.chat.id)
+  if (msg?.migrate_to_chat_id) return migrateGroupChatId(msg.chat.id, msg.migrate_to_chat_id)
+
   const isPrivate = ctx.chat?.type === 'private'
 
   if (ctx.from && !ctx.from.is_bot) {

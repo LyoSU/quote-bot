@@ -20,6 +20,11 @@ describe('isRelevantUpdate', () => {
     expect(isRelevantUpdate(c)).toBe(false)
   })
 
+  it('accepts the group → supergroup migration service messages', () => {
+    expect(isRelevantUpdate(ctx({ chat: { type: 'group' }, message: { migrate_to_chat_id: -1001 } }))).toBe(true)
+    expect(isRelevantUpdate(ctx({ chat: { type: 'supergroup' }, message: { migrate_from_chat_id: -100 } }))).toBe(true)
+  })
+
   it('ignores group media without a command/mention', () => {
     const c = ctx({ chat: { type: 'group' }, message: { photo: [{}] } })
     expect(isRelevantUpdate(c)).toBe(false)

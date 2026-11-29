@@ -55,6 +55,9 @@ export function isRelevantUpdate(ctx: BotContext): boolean {
   // Private chat: low volume, treat everything as relevant.
   if (ctx.chat?.type === 'private') return true
 
+  // A group → supergroup upgrade: the group row must follow the new chat id.
+  if (msg.migrate_to_chat_id || msg.migrate_from_chat_id) return true
+
   // From here on: a message in a group/supergroup. Relevant only if it targets
   // the bot in one of three ways.
 

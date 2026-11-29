@@ -50,6 +50,32 @@ export async function getOrCreateGroup(chat: GroupChat): Promise<GroupDoc> {
 }
 
 /**
+ * Moves a group's row to its new chat id after a group → supergroup upgrade
+ * (the supergroup is a new chat with a new id). Keeping the Mongo `_id` keeps
+ * the settings (archive, privacy, …), counters and quotes attached; resolving
+ * the new id first would instead upsert a fresh row with default settings.
+ * Idempotent: both service messages (`migrate_to_chat_id` in the old chat,
+ * `migrate_from_chat_id` in the new one) call it, and the second finds nothing
+ * left to move.
+ */
+export async function migrateGroupChatId(fromId: number, toId: number): Promise<void> {
+  const move = (): Promise<unknown> => Group.updateOne({ group_id: fromId }, { $set: { group_id: toId } })
+  try {
+    await move()
+  } catch (err) {
+    if ((err as { code?: number }).code !== 11000) throw err
+    // A row for the new id already exists — the supergroup was resolved
+    // before the migration message arrived. Still empty → the old row wins.
+    const { deletedCount } = await Group.deleteOne({ group_id: toId, quoteCounter: { $in: [0, null] } })
+    if (deletedCount) await move()
+    else log.warn({ fromId, toId }, 'group migration skipped: both chat ids have quotes')
+  } finally {
+    groupCache.delete(fromId)
+    groupCache.delete(toId)
+  }
+}
+
+/**
  * Write-on-change title/username sync (mirrors syncUserProfile): Telegram
  * sends the current chat profile with every message, so the incoming update
  * doubles as the change signal — the old unconditional $set was one write per
