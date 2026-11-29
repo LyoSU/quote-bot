@@ -88,6 +88,14 @@ function extractArgString(ctx: BotContext, rawText: string, mentionForm: boolean
   return mentionForm ? text : ''
 }
 
+/** The quote flood gate (see rate-limit.ts); answers a rejection with a throttled notice. */
+async function passQuoteRate(ctx: BotContext, chatId: number): Promise<boolean> {
+  const rate = checkQuoteRate(ctx.from?.id, chatId)
+  if (rate.ok) return true
+  if (rate.notify) await replyHtml(ctx, ctx.t('quote-errors-rate_limit', { seconds: rate.retryAfterSeconds }))
+  return false
+}
+
 /**
  * The `/q` pipeline. Orchestrates: parse → resolve render options → select
  * source messages → assemble → render → send → persist. Each step lives in its
@@ -107,13 +115,32 @@ async function handleQuote(ctx: BotContext): Promise<void> {
     | undefined
   if (!trigger || trigger.message_id === undefined) return
   const isBusiness = Boolean(ctx.businessMessage)
+  const rateChatId = ctx.chat?.id ?? trigger.chat?.id ?? 0
 
-  // Flood gate — before parsing, message fetching or any DB work.
-  const rate = checkQuoteRate(ctx.from?.id, ctx.chat?.id ?? trigger.chat?.id ?? 0)
-  if (!rate.ok) {
-    if (rate.notify) await replyHtml(ctx, ctx.t('quote-errors-rate_limit', { seconds: rate.retryAfterSeconds }))
-    return
+  // In private chat, a forward or album part may be the first of a burst the
+  // user wants merged into one quote — and a `/q` typed right after a forward
+  // should re-quote that batch with its flags rather than spawn a second quote.
+  // The batcher owns those cases (everything else renders inline immediately);
+  // it runs before the flood gate so the batch is charged once, when it flushes,
+  // rather than per part — a 10-photo album is one render, not ten.
+  // A business chat shares its id with the bot's DM with that user, so its `/q`
+  // must not flush (and re-flag) a DM batch keyed by the same id.
+  if (!isGuest && !isBusiness && ctx.chat?.type === 'private') {
+    const pmFlag = parseQuoteArgs(extractArgString(ctx, trigger.text ?? trigger.caption ?? '', false))
+    // Thread the quote onto the first forwarded message (lowest message_id),
+    // matching the legacy bot — a PM forward should reply to what it quotes.
+    if (
+      pmBatcher.handle(ctx, trigger, pmFlag, async (c, sources, f) => {
+        if (!(await passQuoteRate(c, rateChatId))) return
+        await renderQuote(c, sources, f, { isGuest: false, replyToId: sources[0]?.message_id })
+      })
+    ) {
+      return
+    }
   }
+
+  // Flood gate — before message fetching or any DB work.
+  if (!(await passQuoteRate(ctx, rateChatId))) return
 
   const replyToId = trigger.message_id
   const rawText = trigger.text ?? trigger.caption ?? ''
@@ -139,24 +166,6 @@ async function handleQuote(ctx: BotContext): Promise<void> {
   if (guestReply && isOwnMessage(guestReply, ctx.me?.id)) {
     ctx.logger.debug('guest self-quote ignored')
     return
-  }
-
-  // In private chat, a forward or album part may be the first of a burst the
-  // user wants merged into one quote — and a `/q` typed right after a forward
-  // should re-quote that batch with its flags rather than spawn a second quote.
-  // The batcher owns those cases; everything else renders inline immediately.
-  // A business chat shares its id with the bot's DM with that user, so its `/q`
-  // must not flush (and re-flag) a DM batch keyed by the same id.
-  if (!isGuest && !isBusiness && ctx.chat?.type === 'private') {
-    // Thread the quote onto the first forwarded message (lowest message_id),
-    // matching the legacy bot — a PM forward should reply to what it quotes.
-    if (
-      pmBatcher.handle(ctx, trigger, flag, (c, sources, f) =>
-        renderQuote(c, sources, f, { isGuest: false, replyToId: sources[0]?.message_id }),
-      )
-    ) {
-      return
-    }
   }
 
   const chatType = isGuest ? 'private' : (ctx.chat?.type ?? 'private')

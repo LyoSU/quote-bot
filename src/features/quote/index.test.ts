@@ -283,3 +283,27 @@ describe('handleQuote in a business chat', () => {
     await handleQuote(dmCtx({ message_id: 2, text: '/q' }))
   })
 })
+
+describe('handleQuote PM album rate limiting', () => {
+  it('charges a 10-photo album once, not once per part', async () => {
+    vi.useFakeTimers()
+    try {
+      const { ctx: base } = groupCtx()
+      const chat = { id: 777_001, type: 'private' }
+      const reply = vi.fn(async () => ({}))
+      vi.mocked(generateQuote).mockResolvedValue({ image: Buffer.from('webp'), quoteType: 'quote' } as never)
+      vi.mocked(assembleQuoteMessages).mockClear()
+      for (let id = 1; id <= 10; id++) {
+        const message = { message_id: id, chat, media_group_id: 'alb', photo: [{ file_id: `p${id}` }] }
+        await handleQuote(Object.assign(Object.create(base) as BotContext, {
+          chat, from: { id: 777_001 }, group: undefined, message, reply,
+        }))
+      }
+      await vi.advanceTimersByTimeAsync(700)
+      expect(reply).not.toHaveBeenCalled() // no "slow down" notice
+      expect(vi.mocked(assembleQuoteMessages).mock.calls.at(-1)![0]).toHaveLength(10)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
