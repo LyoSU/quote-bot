@@ -275,7 +275,14 @@ random-empty = Belum ada kutipan dengan penilaian tinggi di grup ini! Mulailah m
 random-gab = Frekuensi kutipan acak diatur ke { $gab } ✨
 hidden-settings-enable = Pencarian pengirim diaktifkan. 🔍
 hidden-settings-disable = Pencarian pengirim dinonaktifkan. 🔄
-privacy-settings-enable = Mode privasi diaktifkan 🔒 Info Anda akan disembunyikan dalam kutipan
+privacy-settings-enable =
+    Mode privasi aktif 🔒
+
+    Dalam kutipan pesan Anda, foto profil dan status emoji Anda disembunyikan — hanya nama dan inisial Anda yang tampil. Kutipan tersimpan tidak terkait dengan Anda: kutipan itu tidak akan muncul dengan nama Anda di aplikasi.
+privacy-settings-enable-group =
+    Mode privasi aktif untuk grup ini 🔒
+
+    Kutipan yang disimpan di sini tidak terkait dengan penulisnya: kutipan itu tidak akan muncul dengan nama siapa pun di aplikasi. Stikernya sendiri tidak berubah.
 privacy-settings-disable = Mode privasi dinonaktifkan 🔓
 top-info = <b>✨ Pesan Kutipan Teratas</b>
 top-open = Lihat Kutipan Teratas
@@ -365,7 +372,7 @@ qs-cat-content-desc =
 qs-cat-privacy-desc =
     <b>🔒 Privasi</b>
 
-    • <b>Privasi</b> — kutipan tersimpan tidak terkait dengan penulisnya (tidak muncul dengan namamu di aplikasi). Stikernya sendiri tidak berubah.
+    • <b>Privasi</b> — kutipan tersimpan tidak terkait dengan penulisnya (tidak muncul dengan namamu di aplikasi). Jika diaktifkan untuk dirimu sendiri, mode ini juga menyembunyikan foto profil dan status emojimu di kutipan pesanmu.
     • <b>Pencarian pengirim</b> — coba kenali penulis asli dari pesan yang diteruskan yang akunnya tersembunyi.
 qs-cat-group-desc =
     <b>👥 Grup</b>

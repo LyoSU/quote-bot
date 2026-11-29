@@ -295,7 +295,14 @@ random-empty = Ainda não há citações altamente avaliadas neste grupo! Comece
 random-gab = Frequência de citação aleatória definida para { $gab } ✨
 hidden-settings-enable = Pesquisa de remetente ativada 🔍
 hidden-settings-disable = Pesquisa de remetente desativada 🔄
-privacy-settings-enable = Modo de privacidade ativado 🔒 Suas informações ficarão ocultas nas citações
+privacy-settings-enable =
+    Modo de privacidade ativado 🔒
+
+    Nas citações das suas mensagens, sua foto de perfil e seu status de emoji ficam ocultos — aparecem só seu nome e suas iniciais. As citações salvas não ficam vinculadas a você: não aparecerão com o seu nome no app.
+privacy-settings-enable-group =
+    Modo de privacidade ativado para este grupo 🔒
+
+    As citações salvas aqui não ficam vinculadas aos seus autores: não aparecerão com o nome de ninguém no app. Os adesivos em si não mudam.
 privacy-settings-disable = Modo de privacidade desativado 🔓
 top-info = <b>✨ Mensagens Mais Citadas</b>
 top-open = Ver Citações Principais
@@ -385,7 +392,7 @@ qs-cat-content-desc =
 qs-cat-privacy-desc =
     <b>🔒 Privacidade</b>
 
-    • <b>Privacidade</b> — as citações salvas não ficam vinculadas ao seu autor (não aparecerão com o seu nome no app). O adesivo em si não muda.
+    • <b>Privacidade</b> — as citações salvas não ficam vinculadas ao seu autor (não aparecerão com o seu nome no app). Ativada para você, também oculta sua foto de perfil e seu status de emoji nas citações das suas mensagens.
     • <b>Pesquisa de remetente</b> — tentar identificar o autor original de uma mensagem encaminhada cuja conta está oculta.
 qs-cat-group-desc =
     <b>👥 Grupo</b>

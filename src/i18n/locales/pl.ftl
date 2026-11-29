@@ -307,7 +307,14 @@ random-empty = W tej grupie nie ma jeszcze cytatów o wysokiej ocenie! Zacznij o
 random-gab = Częstotliwość losowych cytatów ustawiona na { $gab } ✨
 hidden-settings-enable = Wyszukiwanie nadawcy włączone 🔍
 hidden-settings-disable = Wyszukiwanie nadawcy wyłączone 🔄
-privacy-settings-enable = Tryb prywatności aktywowany 🔒 Twoje informacje będą ukryte w cytatach
+privacy-settings-enable =
+    Tryb prywatności aktywowany 🔒
+
+    W cytatach Twoich wiadomości Twoje zdjęcie profilowe i status emoji są ukryte — widać tylko imię i inicjały. Zapisane cytaty nie są powiązane z Tobą: nie pojawią się pod Twoim imieniem w aplikacji.
+privacy-settings-enable-group =
+    Tryb prywatności aktywowany dla tej grupy 🔒
+
+    Zapisane tutaj cytaty nie są powiązane z ich autorami: nie pojawią się pod niczyim imieniem w aplikacji. Same naklejki się nie zmieniają.
 privacy-settings-disable = Tryb prywatności dezaktywowany 🔓
 top-info = <b>✨ Najczęściej cytowane wiadomości</b>
 top-open = Zobacz najlepsze cytaty
@@ -397,7 +404,7 @@ qs-cat-content-desc =
 qs-cat-privacy-desc =
     <b>🔒 Prywatność</b>
 
-    • <b>Prywatność</b> — zapisane cytaty nie są powiązane z ich autorem (nie pojawią się pod Twoim imieniem w aplikacji). Sama naklejka pozostaje bez zmian.
+    • <b>Prywatność</b> — zapisane cytaty nie są powiązane z ich autorem (nie pojawią się pod Twoim imieniem w aplikacji). Jeśli włączysz ją dla siebie, ukryje też Twoje zdjęcie profilowe i status emoji w cytatach Twoich wiadomości.
     • <b>Wyszukiwanie nadawcy</b> — próba ustalenia pierwotnego autora przesłanej wiadomości, którego konto jest ukryte.
 qs-cat-group-desc =
     <b>👥 Grupa</b>

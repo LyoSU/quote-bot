@@ -290,7 +290,14 @@ random-empty = Aucune citation très appréciée dans ce groupe pour l'instant !
 random-gab = Fréquence de citation aléatoire réglée sur { $gab } ✨
 hidden-settings-enable = Recherche d'expéditeur activée 🔍
 hidden-settings-disable = Recherche d'expéditeur désactivée 🔄
-privacy-settings-enable = Mode confidentialité activé 🔒 Vos informations seront cachées dans les citations
+privacy-settings-enable =
+    Mode confidentialité activé 🔒
+
+    Dans les citations de vos messages, votre photo de profil et votre statut emoji sont masqués — seuls votre nom et vos initiales restent visibles. Les citations enregistrées ne sont pas liées à vous : elles n'apparaîtront pas sous votre nom dans l'app.
+privacy-settings-enable-group =
+    Mode confidentialité activé pour ce groupe 🔒
+
+    Les citations enregistrées ici ne sont pas liées à leurs auteurs : elles n'apparaîtront sous le nom de personne dans l'app. Les stickers eux-mêmes ne changent pas.
 privacy-settings-disable = Mode confidentialité désactivé 🔓
 top-info = <b>✨ Messages les Plus Cités</b>
 top-open = Voir les Meilleures Citations
@@ -389,7 +396,7 @@ qs-cat-content-desc =
 qs-cat-privacy-desc =
     <b>🔒 Confidentialité</b>
 
-    • <b>Confidentialité</b> — les citations enregistrées ne sont pas liées à leur auteur (elles n'apparaîtront pas sous ton nom dans l'app). Le sticker lui-même ne change pas.
+    • <b>Confidentialité</b> — les citations enregistrées ne sont pas liées à leur auteur (elles n'apparaîtront pas sous ton nom dans l'app). Activée pour toi, elle masque aussi ta photo de profil et ton statut emoji dans les citations de tes messages.
     • <b>Recherche d'expéditeur</b> — essayer d'identifier l'auteur original d'un message transféré dont le compte est caché.
 qs-cat-group-desc =
     <b>👥 Groupe</b>

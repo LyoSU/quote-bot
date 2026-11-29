@@ -275,7 +275,14 @@ random-empty = 此组中还没有高分引用！开始评价消息吧
 random-gab = 随机引文频率设置为 { $gab } ✨
 hidden-settings-enable = 发送者搜索已启用 🔍
 hidden-settings-disable = 发送者搜索已禁用 🔄
-privacy-settings-enable = 隐私模式已激活 🔒 您的信息将在引文中被隐藏
+privacy-settings-enable =
+    隐私模式已激活 🔒
+
+    在您消息的引用中，您的头像和表情状态将被隐藏——只显示名字和首字母。保存的引用不会关联到您：它们不会在应用中以您的名字显示。
+privacy-settings-enable-group =
+    已为本群组激活隐私模式 🔒
+
+    在此保存的引用不会关联到其作者：它们不会在应用中以任何人的名字显示。贴纸本身不变。
 privacy-settings-disable = 隐私模式已关闭 🔓
 top-info = <b>✨ 顶级引用消息</b>
 top-open = 查看顶级引文
@@ -365,7 +372,7 @@ qs-cat-content-desc =
 qs-cat-privacy-desc =
     <b>🔒 隐私</b>
 
-    • <b>隐私</b> — 保存的引用不会关联到其作者（不会在应用中以你的名字显示）。贴纸本身不变。
+    • <b>隐私</b> — 保存的引用不会关联到其作者（不会在应用中以你的名字显示）。为自己开启后，还会在你消息的引用中隐藏你的头像和表情状态。
     • <b>发送者搜索</b> — 尝试识别账户被隐藏的转发消息的原始作者。
 qs-cat-group-desc =
     <b>👥 群组</b>

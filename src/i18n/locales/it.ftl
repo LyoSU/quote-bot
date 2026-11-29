@@ -295,7 +295,14 @@ random-empty = Non ci sono ancora citazioni molto votate in questo gruppo! Inizi
 random-gab = Frequenza delle citazioni casuali impostata a { $gab } ✨
 hidden-settings-enable = La ricerca del mittente è abilitata 🔍
 hidden-settings-disable = La ricerca del mittente è disabilitata 🔄
-privacy-settings-enable = Modalità privacy attivata 🔒 Le tue informazioni saranno nascoste nelle citazioni
+privacy-settings-enable =
+    Modalità privacy attivata 🔒
+
+    Nelle citazioni dei tuoi messaggi, la tua foto profilo e il tuo stato emoji sono nascosti — restano solo il tuo nome e le iniziali. Le citazioni salvate non sono collegate a te: non appariranno sotto il tuo nome nell'app.
+privacy-settings-enable-group =
+    Modalità privacy attivata per questo gruppo 🔒
+
+    Le citazioni salvate qui non sono collegate ai loro autori: non appariranno sotto il nome di nessuno nell'app. Gli sticker in sé non cambiano.
 privacy-settings-disable = Modalità privacy disattivata 🔓
 top-info = <b>✨ Top Citazioni</b>
 top-open = Visualizza le Top Citazioni
@@ -385,7 +392,7 @@ qs-cat-content-desc =
 qs-cat-privacy-desc =
     <b>🔒 Privacy</b>
 
-    • <b>Privacy</b> — le citazioni salvate non sono collegate al loro autore (non appariranno sotto il tuo nome nell'app). Lo sticker in sé non cambia.
+    • <b>Privacy</b> — le citazioni salvate non sono collegate al loro autore (non appariranno sotto il tuo nome nell'app). Se la attivi per te, nasconde anche la tua foto profilo e il tuo stato emoji nelle citazioni dei tuoi messaggi.
     • <b>Ricerca mittente</b> — provare a identificare l'autore originale di un messaggio inoltrato il cui account è nascosto.
 qs-cat-group-desc =
     <b>👥 Gruppo</b>

@@ -290,7 +290,14 @@ random-empty = Noch keine hoch bewerteten Zitate in dieser Gruppe! Beginnen Sie 
 random-gab = Zufällige Zitatfrequenz auf { $gab } eingestellt ✨
 hidden-settings-enable = Sendersuche aktiviert 🔍
 hidden-settings-disable = Sendersuche deaktiviert 🔄
-privacy-settings-enable = Datenschutzmodus aktiviert 🔒 Ihre Daten werden in Zitaten verborgen
+privacy-settings-enable =
+    Datenschutzmodus aktiviert 🔒
+
+    In Zitaten Ihrer Nachrichten werden Ihr Profilbild und Ihr Emoji-Status ausgeblendet — nur Ihr Name und Ihre Initialen bleiben sichtbar. Gespeicherte Zitate werden nicht mit Ihnen verknüpft: In der App erscheinen sie nicht unter Ihrem Namen.
+privacy-settings-enable-group =
+    Datenschutzmodus für diese Gruppe aktiviert 🔒
+
+    Hier gespeicherte Zitate werden nicht mit ihren Autoren verknüpft: In der App erscheinen sie unter niemandes Namen. Die Sticker selbst ändern sich nicht.
 privacy-settings-disable = Datenschutzmodus deaktiviert 🔓
 top-info = <b>✨ Meistzitierte Nachrichten</b>
 top-open = Top Zitate anzeigen
@@ -389,7 +396,7 @@ qs-cat-content-desc =
 qs-cat-privacy-desc =
     <b>🔒 Privatsphäre</b>
 
-    • <b>Privatsphäre</b> — gespeicherte Zitate werden nicht mit ihrem Autor verknüpft (sie erscheinen nicht unter deinem Namen in der App). Der Sticker selbst bleibt unverändert.
+    • <b>Privatsphäre</b> — gespeicherte Zitate werden nicht mit ihrem Autor verknüpft (sie erscheinen nicht unter deinem Namen in der App). Wenn du die Option für dich selbst aktivierst, werden in Zitaten deiner Nachrichten außerdem dein Profilbild und dein Emoji-Status ausgeblendet.
     • <b>Sendersuche</b> — versuchen, den ursprünglichen Autor einer weitergeleiteten Nachricht zu ermitteln, dessen Konto verborgen ist.
 qs-cat-group-desc =
     <b>👥 Gruppe</b>

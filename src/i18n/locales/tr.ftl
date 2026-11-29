@@ -275,7 +275,14 @@ random-empty = Bu grupta henüz yüksek puanlı alıntılar yok! Bazı mesajlar�
 random-gab = Rastgele alıntı sıklığı { $gab } olarak ayarlandı ✨
 hidden-settings-enable = Gönderen arama etkinleştirildi 🔍
 hidden-settings-disable = Gönderen arama devre dışı bırakıldı 🔄
-privacy-settings-enable = Gizlilik modu etkinleştirildi 🔒 Bilgileriniz alıntılarda gizlenecek
+privacy-settings-enable =
+    Gizlilik modu etkinleştirildi 🔒
+
+    Mesajlarınızın alıntılarında profil fotoğrafınız ve emoji durumunuz gizlenir — yalnızca adınız ve baş harfleriniz görünür. Kaydedilen alıntılar size bağlanmaz: uygulamada sizin adınızla görünmezler.
+privacy-settings-enable-group =
+    Bu grup için gizlilik modu etkinleştirildi 🔒
+
+    Burada kaydedilen alıntılar yazarlarına bağlanmaz: uygulamada hiç kimsenin adıyla görünmezler. Çıkartmaların kendisi değişmez.
 privacy-settings-disable = Gizlilik modu devre dışı bırakıldı 🔓
 top-info = <b>✨ En Çok Alıntılanan Mesajlar</b>
 top-open = En İyi Alıntıları Gör
@@ -365,7 +372,7 @@ qs-cat-content-desc =
 qs-cat-privacy-desc =
     <b>🔒 Gizlilik</b>
 
-    • <b>Gizlilik</b> — kaydedilen alıntılar yazarına bağlanmaz (uygulamada senin adınla görünmez). Çıkartmanın kendisi değişmez.
+    • <b>Gizlilik</b> — kaydedilen alıntılar yazarına bağlanmaz (uygulamada senin adınla görünmez). Kendin için açarsan, mesajlarının alıntılarında profil fotoğrafını ve emoji durumunu da gizler.
     • <b>Gönderen arama</b> — hesabı gizli olan iletilmiş bir mesajın asıl yazarını belirlemeye çalış.
 qs-cat-group-desc =
     <b>👥 Grup</b>

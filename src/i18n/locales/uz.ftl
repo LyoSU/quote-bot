@@ -275,7 +275,14 @@ random-empty = Hali bu guruhda yuqori baholangan iqtiboslar yo'q! Xabarlarni bah
 random-gab = Tasodifiy sitata chastotasi { $gab } ga o'rnatildi ✨
 hidden-settings-enable = Yuboruvchi qidiruvi yoqilgan 🔍
 hidden-settings-disable = Yuboruvchi qidiruvi o'chirilgan 🔄
-privacy-settings-enable = Maxfiylik rejimi yoqildi 🔒 Sitatada sizning ma'lumotlaringiz yashirinadi
+privacy-settings-enable =
+    Maxfiylik rejimi yoqildi 🔒
+
+    Xabarlaringiz sitatalarida profil rasmingiz va emoji statusingiz yashiriladi — faqat ismingiz va bosh harflaringiz ko'rinadi. Saqlangan sitatalar sizga bog'lanmaydi: ilovada sizning ismingiz ostida ko'rinmaydi.
+privacy-settings-enable-group =
+    Bu guruh uchun maxfiylik rejimi yoqildi 🔒
+
+    Bu yerda saqlangan sitatalar mualliflariga bog'lanmaydi: ilovada hech kimning ismi ostida ko'rinmaydi. Stikerlarning o'zi o'zgarmaydi.
 privacy-settings-disable = Maxfiylik rejimi o'chirilgan 🔓
 top-info = <b>✨ Eng Ko'p Sitatasi Keltirilgan Xabarlar</b>
 top-open = Eng Yuqori Sitatalarni Ko'rish
@@ -365,7 +372,7 @@ qs-cat-content-desc =
 qs-cat-privacy-desc =
     <b>🔒 Maxfiylik</b>
 
-    • <b>Maxfiylik</b> — saqlangan sitatalar muallifiga bog'lanmaydi (ilovada sizning ismingiz ostida ko'rinmaydi). Stikerning o'zi o'zgarmaydi.
+    • <b>Maxfiylik</b> — saqlangan sitatalar muallifiga bog'lanmaydi (ilovada sizning ismingiz ostida ko'rinmaydi). O'zingiz uchun yoqsangiz, xabarlaringiz sitatalarida profil rasmingiz va emoji statusingizni ham yashiradi.
     • <b>Yuboruvchi qidiruvi</b> — akkaunti yashirin bo'lgan yo'naltirilgan xabarning asl muallifini aniqlashga urinish.
 qs-cat-group-desc =
     <b>👥 Guruh</b>

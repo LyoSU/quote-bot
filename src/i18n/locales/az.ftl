@@ -275,7 +275,14 @@ random-empty = Bu qrupda hələ yüksək qiymət verilmiş sitatlar yoxdur! Bəz
 random-gab = Təsadüfi sitat tezliyi { $gab } olaraq təyin edildi ✨
 hidden-settings-enable = Göndərənin axtarışı açılıb 🔍
 hidden-settings-disable = Göndərənin axtarışı bağlanıb 🔄
-privacy-settings-enable = Məxfilik rejimi aktivdir 🔒 Sizin məlumatlarınız sitatlarda gizli olacaq
+privacy-settings-enable =
+    Məxfilik rejimi aktivdir 🔒
+
+    Mesajlarınızın sitatlarında profil şəkliniz və emoji statusunuz gizlədilir — yalnız adınız və baş hərfləriniz görünür. Saxlanılan sitatlar sizinlə əlaqələndirilmir: tətbiqdə sizin adınızla görünməyəcək.
+privacy-settings-enable-group =
+    Bu qrup üçün məxfilik rejimi aktivdir 🔒
+
+    Burada saxlanılan sitatlar müəlliflərinə bağlanmır: tətbiqdə heç kimin adı ilə görünməyəcək. Stikerlərin özü dəyişmir.
 privacy-settings-disable = Məxfilik rejimi deaktivdir 🔓
 top-info = <b>✨ Ən Çox Sitatlaşan Mesajlar</b>
 top-open = Ən Yaxşı Sitatları Görüntülə
@@ -365,7 +372,7 @@ qs-cat-content-desc =
 qs-cat-privacy-desc =
     <b>🔒 Gizlilik</b>
 
-    • <b>Gizlilik</b> — saxlanılan sitatlar müəllifi ilə əlaqələndirilmir (tətbiqdə sənin adınla görünmür). Stikerin özü dəyişmir.
+    • <b>Gizlilik</b> — saxlanılan sitatlar müəllifi ilə əlaqələndirilmir (tətbiqdə sənin adınla görünmür). Özün üçün aktiv etsən, mesajlarının sitatlarında profil şəklini və emoji statusunu da gizlədir.
     • <b>Göndərən axtarışı</b> — hesabı gizli olan yönləndirilmiş mesajın əsl müəllifini müəyyən etməyə çalış.
 qs-cat-group-desc =
     <b>👥 Qrup</b>

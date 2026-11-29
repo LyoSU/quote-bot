@@ -293,7 +293,14 @@ random-empty = Nog geen hoog beoordeelde quotes in deze groep! Begin met het beo
 random-gab = Frequentie voor willekeurige citaat ingesteld op { $gab } ✨
 hidden-settings-enable = Zoeken door afzender is ingeschakeld 🔍
 hidden-settings-disable = Zoekopdracht afzender is uitgeschakeld 🔄
-privacy-settings-enable = Privacy modus geactiveerd 🔒 Uw informatie wordt verborgen in citaten
+privacy-settings-enable =
+    Privacy modus geactiveerd 🔒
+
+    In citaten van je berichten worden je profielfoto en emojistatus verborgen — alleen je naam en initialen blijven zichtbaar. Opgeslagen citaten worden niet aan jou gekoppeld: ze verschijnen niet onder jouw naam in de app.
+privacy-settings-enable-group =
+    Privacy modus geactiveerd voor deze groep 🔒
+
+    Hier opgeslagen citaten worden niet aan hun auteurs gekoppeld: ze verschijnen onder niemands naam in de app. De stickers zelf veranderen niet.
 privacy-settings-disable = Privacy modus is uitgeschakeld 🔓
 top-info = <b>✨ Top Geciteerde Berichten</b>
 top-open = Bekijk Top Citaten
@@ -383,7 +390,7 @@ qs-cat-content-desc =
 qs-cat-privacy-desc =
     <b>🔒 Privacy</b>
 
-    • <b>Privacy</b> — opgeslagen citaten worden niet aan hun auteur gekoppeld (ze verschijnen niet onder jouw naam in de app). De sticker zelf blijft ongewijzigd.
+    • <b>Privacy</b> — opgeslagen citaten worden niet aan hun auteur gekoppeld (ze verschijnen niet onder jouw naam in de app). Zet je het voor jezelf aan, dan verbergt het ook je profielfoto en emojistatus in citaten van je berichten.
     • <b>Afzender zoeken</b> — proberen de oorspronkelijke auteur van een doorgestuurd bericht te achterhalen wiens account verborgen is.
 qs-cat-group-desc =
     <b>👥 Groep</b>

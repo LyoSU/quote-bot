@@ -293,7 +293,14 @@ random-empty = ¡No hay citas altamente calificadas en este grupo todavía! Comi
 random-gab = Frecuencia de citas aleatorias establecida a { $gab } ✨
 hidden-settings-enable = La búsqueda de remitentes está activada 🔍
 hidden-settings-disable = La búsqueda de remitentes está desactivada 🔄
-privacy-settings-enable = Modo de privacidad activado 🔒 Tu información estará oculta en las citas
+privacy-settings-enable =
+    Modo de privacidad activado 🔒
+
+    En las citas de tus mensajes se ocultan tu foto de perfil y tu estado emoji — solo se ven tu nombre y tus iniciales. Las citas guardadas no se vinculan a ti: no aparecerán con tu nombre en la app.
+privacy-settings-enable-group =
+    Modo de privacidad activado para este grupo 🔒
+
+    Las citas guardadas aquí no se vinculan a sus autores: no aparecerán con el nombre de nadie en la app. Los stickers en sí no cambian.
 privacy-settings-disable = Modo de privacidad desactivado 🔓
 top-info = <b>✨ Mensajes más citados</b>
 top-open = Ver citas destacadas
@@ -392,7 +399,7 @@ qs-cat-content-desc =
 qs-cat-privacy-desc =
     <b>🔒 Privacidad</b>
 
-    • <b>Privacidad</b> — las citas guardadas no se vinculan a su autor (no aparecerán con tu nombre en la app). El sticker en sí no cambia.
+    • <b>Privacidad</b> — las citas guardadas no se vinculan a su autor (no aparecerán con tu nombre en la app). Si lo activas para ti, también oculta tu foto de perfil y tu estado emoji en las citas de tus mensajes.
     • <b>Búsqueda de remitente</b> — intentar identificar al autor original de un mensaje reenviado cuya cuenta está oculta.
 qs-cat-group-desc =
     <b>👥 Grupo</b>
