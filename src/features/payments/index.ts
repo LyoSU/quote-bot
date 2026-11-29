@@ -3,12 +3,14 @@ import { Composer, InlineKeyboard } from 'grammy'
 import type { BotContext } from '../../core/types'
 import { config } from '../../config/env'
 import { redactSecrets } from '../../core/redact'
+import { logger } from '../../core/logger'
 import { addressedToMe } from '../../middlewares/guards'
 
 /** Donation tiers, in Telegram Stars (XTR). */
 const STAR_AMOUNTS = [50, 250, 500, 1000, 1500, 2500] as const
 
 export const paymentsFeature = new Composer<BotContext>()
+const log = logger.child({ module: 'payments' })
 
 // /donate — one Stars invoice link per tier, laid out two per row.
 paymentsFeature.command('donate', async (ctx) => {
@@ -44,6 +46,12 @@ paymentsFeature.on('pre_checkout_query', (ctx) => {
 })
 
 paymentsFeature.on('message:successful_payment', async (ctx) => {
+  // The one durable record of a charge (refunds need its id).
+  const paid = ctx.message.successful_payment
+  log.info(
+    { userId: ctx.from?.id, amount: paid.total_amount, currency: paid.currency, chargeId: paid.telegram_payment_charge_id },
+    'Payment received',
+  )
   await ctx.reply(ctx.t('donate-successful'), { parse_mode: 'HTML' }).catch(() => {})
 
   // Surface the charge id to the owner so /refund is copy-pasteable; the
@@ -69,10 +77,14 @@ paymentsFeature.hears(/^\/refund(?:@\S+)?\s+(\d+)\s+(\S+)/, addressedToMe, async
   const userId = Number(ctx.match?.[1])
   const chargeId = ctx.match?.[2]
   if (!Number.isFinite(userId) || !chargeId) return
+  // Kept apart from the reply: a failed confirmation must not read as a failed refund.
+  let result: string
   try {
     await ctx.api.refundStarPayment(userId, chargeId)
-    await ctx.reply(`Refund success: ${userId} ${chargeId}`)
+    log.info({ userId, chargeId }, 'Payment refunded')
+    result = `Refund success: ${userId} ${chargeId}`
   } catch (err) {
-    await ctx.reply(`Refund error: ${redactSecrets(err instanceof Error ? err.message : String(err))}`)
+    result = `Refund error: ${redactSecrets(err instanceof Error ? err.message : String(err))}`
   }
+  await ctx.reply(result).catch(() => {})
 })
