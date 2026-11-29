@@ -67,6 +67,7 @@ help =
     • Aktifkan Penilaian: <code>/qrate</code>
     • Simpan ke Paket Stiker: <code>/qs [emoji]</code>
     • Hapus Stiker: <code>/qd</code> (balas ke stiker)
+    • Pindahkan stiker di paket: <code>/qpos &lt;n&gt;</code> (balas stiker)
     • Frekuensi Kutipan Acak: <code>/qgab [nomor]</code>
     • Ubah Akhiran Emoji: <code>/qemoji</code> (ubah akhiran emoji stiker)
     • Gaya Emoji:
@@ -251,6 +252,8 @@ sticker-save-error-need_creator = <b>Hampir selesai!</b> { $creator } harus meng
 sticker-save-error-telegram = <b>Ups!</b> Ada yang salah
 sticker-delete-suc = Dihapus dari <a href="{ $link }">paket stiker grup</a> Anda 🗑
 sticker-delete-empty_reply = Silakan balas stiker yang ingin Anda hapus 🗑
+sticker-move-usage = Balas stiker dari paket grup dengan posisi barunya, misalnya <code>/qpos 1</code> 📌
+sticker-move-suc = Dipindahkan ke posisi { $position } di <a href="{ $link }">paket stiker grup</a> Anda 📌
 sticker-delete-error-telegram =
     <b>Gagal menghapus stiker 😕</b>
     { $reason }

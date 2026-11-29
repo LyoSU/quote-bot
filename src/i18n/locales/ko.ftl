@@ -67,6 +67,7 @@ help =
     • 평가 활성화: <code>/qrate</code>
     • 스티커 팩에 저장: <code>/qs [이모지]</code>
     • 스티커 제거: <code>/qd</code> (스티커에 답장)
+    • 팩 안에서 스티커 이동: <code>/qpos &lt;n&gt;</code> (스티커에 답장)
     • 무작위 인용 빈도: <code>/qgab [숫자]</code>
     • 이모지 접미사 변경: <code>/qemoji</code> (스티커 이모지 접미사 변경)
     • 이모지 스타일:
@@ -251,6 +252,8 @@ sticker-save-error-need_creator = <b>거의 완료!</b> 스티커를 저장하�
 sticker-save-error-telegram = <b>이런!</b> 문제가 발생했습니다
 sticker-delete-suc = <a href="{ $link }">그룹 스티커 팩</a>에서 제거되었습니다 🗑
 sticker-delete-empty_reply = 삭제하려는 스티커에 답장해 주세요 🗑
+sticker-move-usage = 그룹 팩의 스티커에 새 위치를 적어 답장해 주세요. 예: <code>/qpos 1</code> 📌
+sticker-move-suc = <a href="{ $link }">그룹 스티커 팩</a>의 { $position }번째 위치로 이동했습니다 📌
 sticker-delete-error-telegram =
     <b>스티커 제거 실패 😕</b>
     { $reason }

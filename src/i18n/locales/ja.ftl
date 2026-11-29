@@ -67,6 +67,7 @@ help =
     • 評価を有効にする: <code>/qrate</code>
     • ステッカーパックに保存: <code>/qs [emoji]</code>
     • ステッカーを削除: <code>/qd</code>（ステッカーに返信）
+    • パック内でステッカーを移動: <code>/qpos &lt;n&gt;</code> (ステッカーに返信)
     • ランダム引用の頻度: <code>/qgab [番号]</code>
     • 絵文字サフィックス変更: <code>/qemoji</code>（ステッカーの絵文字サフィックス変更）
     • 絵文字スタイル:
@@ -251,6 +252,8 @@ sticker-save-error-need_creator = <b>もう少し!</b> まず最初に{ $creator
 sticker-save-error-telegram = <b>おっと！</b> 何かがうまくいかなかったようです
 sticker-delete-suc = <a href="{ $link }">グループステッカーパック</a>から削除されました 🗑
 sticker-delete-empty_reply = 削除したいステッカーに返信してください 🗑
+sticker-move-usage = グループパックのステッカーに新しい位置を付けて返信してください（例：<code>/qpos 1</code>）📌
+sticker-move-suc = <a href="{ $link }">グループステッカーパック</a>の{ $position }番目に移動しました 📌
 sticker-delete-error-telegram =
     <b>ステッカーの削除に失敗しました 😕</b>
     { $reason }

@@ -177,6 +177,27 @@ fstikFeature.command('qd', onlyGroup, onlyAdmin, async (ctx) => {
   return replyHtml(ctx, ctx.t('sticker-delete_random-suc'))
 })
 
+// /qpos <n> — move the replied sticker to position n (1 = first) in the group pack.
+fstikFeature.command('qpos', onlyGroup, onlyAdmin, async (ctx) => {
+  if (!ctx.group) return
+  const sticker = ctx.message?.reply_to_message?.sticker
+  const packName = ctx.group.stickerSet?.name
+  const arg = ctx.match.trim()
+  const position = /^\d{1,3}$/.test(arg) ? Number(arg) : 0
+  if (!sticker || !packName || sticker.set_name !== packName || position < 1) {
+    return replyHtml(ctx, ctx.t('sticker-move-usage'))
+  }
+
+  try {
+    // Telegram positions are zero-based.
+    await ctx.api.setStickerPositionInSet(sticker.file_id, position - 1)
+  } catch (err) {
+    ctx.logger.warn({ err }, 'moving sticker in the group pack failed')
+    return replyHtml(ctx, ctx.t('sticker-save-error-telegram'))
+  }
+  return replyHtml(ctx, ctx.t('sticker-move-suc', { position, link: `${STICKER_LINK}${packName}` }))
+})
+
 // /qdrand — remove the replied quote sticker from the group archive.
 fstikFeature.command('qdrand', onlyGroup, onlyAdmin, async (ctx) => {
   if (!ctx.group) return

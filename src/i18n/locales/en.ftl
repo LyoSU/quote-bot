@@ -67,6 +67,7 @@ help =
     • All quote settings: <code>/qsettings</code> — colors, emoji style, privacy, ratings, partial-quote mode and more, all with buttons.
     • Save to Sticker Pack: <code>/qs [emoji]</code>
     • Remove Sticker: <code>/qd</code> (reply to sticker)
+    • Move Sticker in Pack: <code>/qpos &lt;n&gt;</code> (reply to sticker)
 
     📱 <b>Need Help?</b>
 
@@ -264,6 +265,8 @@ sticker-save-error-need_creator = <b>Almost there!</b> { $creator } needs to sen
 sticker-save-error-telegram = <b>Oops!</b> Something went wrong
 sticker-delete-suc = Removed from your <a href="{ $link }">group sticker pack</a> 🗑
 sticker-delete-empty_reply = Please reply to a sticker you'd like to delete 🗑
+sticker-move-usage = Reply to a sticker from the group pack with its new position, e.g. <code>/qpos 1</code> 📌
+sticker-move-suc = Moved to position { $position } in your <a href="{ $link }">group sticker pack</a> 📌
 sticker-delete-error-telegram =
     <b>Failed to remove sticker 😕</b>
     { $reason }

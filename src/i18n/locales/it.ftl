@@ -275,6 +275,8 @@ sticker-save-error-need_creator = <b>Quasi fatto!</b> { $creator } deve inviarmi
 sticker-save-error-telegram = <b>Oops!</b> Qualcosa è andato storto
 sticker-delete-suc = Rimosso dal tuo <a href="{ $link }">pacchetto di adesivi del gruppo</a> 🗑
 sticker-delete-empty_reply = Per favore rispondi a un adesivo che desideri eliminare 🗑
+sticker-move-usage = Rispondi a un adesivo del pacchetto del gruppo indicando la nuova posizione, ad esempio <code>/qpos 1</code> 📌
+sticker-move-suc = Spostato in posizione { $position } nel tuo <a href="{ $link }">pacchetto di adesivi del gruppo</a> 📌
 sticker-delete-error-telegram = <b>Oops!</b> Impossibile rimuovere lo sticker:\n<pre>{ $reason }</pre>
 sticker-delete-error-not_found = L'adesivo non esiste più nel pacchetto 🤔
 sticker-delete-error-rights = Non ho il permesso di eliminare questo adesivo 🔒

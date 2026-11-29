@@ -67,6 +67,7 @@ help =
     • تمكين التقييم: <code>/qrate</code>
     • الحفظ في حزمة الملصقات: <code>/qs [emoji]</code>
     • إزالة الملصق: <code>/qd</code> (الرد على الملصق)
+    • نقل الملصق داخل الحزمة: <code>/qpos &lt;n&gt;</code> (بالرد على الملصق)
     • تكرار الاقتباس العشوائي: <code>/qgab [number]</code>
     • تغيير لواحق الإيموجي: <code>/qemoji</code> (لتغيير لواحق الإيموجي للملصق)
     • نمط الإيموجي:
@@ -284,6 +285,8 @@ sticker-save-error-need_creator = <b>قريبًا!</b> { $creator } يجب أن 
 sticker-save-error-telegram = <b>عفوًا!</b> حدث خطأ
 sticker-delete-suc = تم الإزالة من <a href="{ $link }">حزمة ملصقات المجموعة</a> 🗑
 sticker-delete-empty_reply = يرجى الرد على ملصق تريد حذفه 🗑
+sticker-move-usage = يرجى الرد على ملصق من حزمة المجموعة مع موضعه الجديد، مثلاً <code>/qpos 1</code> 📌
+sticker-move-suc = تم النقل إلى الموضع { $position } في <a href="{ $link }">حزمة ملصقات المجموعة</a> 📌
 sticker-delete-error-telegram =
     <b>فشل في إزالة الملصق 😕</b>
     { $reason }

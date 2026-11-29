@@ -67,6 +67,7 @@ help =
     • Activer l'Évaluation: <code>/qrate</code>
     • Sauvegarder dans un Pack de Stickers: <code>/qs [emoji]</code>
     • Supprimer le Sticker: <code>/qd</code> (répondre au sticker)
+    • Déplacer l'autocollant dans le pack: <code>/qpos &lt;n&gt;</code> (en réponse à l'autocollant)
     • Fréquence de Citation Aléatoire: <code>/qgab [number]</code>
     • Changement de Suffixe d'Emoji: <code>/qemoji</code> (changer le suffixe emoji du sticker)
     • Style d'Emoji:
@@ -266,6 +267,8 @@ sticker-save-error-need_creator = <b>Presque terminé !</b> { $creator } doit m'
 sticker-save-error-telegram = <b>Oups !</b> Quelque chose s'est mal passé
 sticker-delete-suc = Supprimé de votre <a href="{ $link }">pack d'autocollants du groupe</a> 🗑
 sticker-delete-empty_reply = Veuillez répondre à un autocollant que vous souhaitez supprimer 🗑
+sticker-move-usage = Répondez à un autocollant du pack du groupe en indiquant sa nouvelle position, par exemple <code>/qpos 1</code> 📌
+sticker-move-suc = Déplacé en position { $position } dans votre <a href="{ $link }">pack d'autocollants du groupe</a> 📌
 sticker-delete-error-telegram =
     <b>Impossible de supprimer l'autocollant 😕</b>
     { $reason }

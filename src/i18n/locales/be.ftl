@@ -67,6 +67,7 @@ help =
     • Уключыць Рэйтынг: <code>/qrate</code>
     • Захаваць у Сэт Налепак: <code>/qs [emoji]</code>
     • Выдаліць Налепку: <code>/qd</code> (адказ на налепку)
+    • Перамясціць стыкер у паку: <code>/qpos &lt;n&gt;</code> (у адказ на стыкер)
     • Частата Выпадковай Цытаты: <code>/qgab [number]</code>
     • Змена Суфіксу Эмаціконаў: <code>/qemoji</code> (змяніць суфікс эмаціконаў налепкі)
     • Стыль Эмаціконаў:
@@ -276,6 +277,8 @@ sticker-save-error-need_creator = <b>Амаль гатова!</b> { $creator } �
 sticker-save-error-telegram = <b>Ой!</b> Нешта пайшло не так
 sticker-delete-suc = Выдалена з вашага <a href="{ $link }">стыкерпака суполкі</a> 🗑
 sticker-delete-empty_reply = Калі ласка, адкажыце на стыкер, які хочаце выдаліць 🗑
+sticker-move-usage = Адкажыце на стыкер са стыкерпака суполкі і ўкажыце новую пазіцыю, напрыклад <code>/qpos 1</code> 📌
+sticker-move-suc = Перамешчана на пазіцыю { $position } у вашым <a href="{ $link }">стыкерпаку суполкі</a> 📌
 sticker-delete-error-telegram =
     <b>Не ўдалося выдаліць стыкер 😕</b>
     { $reason }

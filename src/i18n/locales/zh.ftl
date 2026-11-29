@@ -67,6 +67,7 @@ help =
     • 启用评分：<code>/qrate</code>
     • 保存到贴纸包：<code>/qs [emoji]</code>
     • 移除贴纸：<code>/qd</code>（回复贴纸）
+    • 在贴纸包中移动贴纸: <code>/qpos &lt;n&gt;</code> (回复贴纸)
     • 随机引言频率：<code>/qgab [number]</code>
     • 表情后缀更改：<code>/qemoji</code>（更改贴纸表情后缀）
     • 表情风格：
@@ -251,6 +252,8 @@ sticker-save-error-need_creator = <b>快到了！</b> { $creator }需要先发�
 sticker-save-error-telegram = <b>糟糕！</b> 出现错误
 sticker-delete-suc = 已从您的<a href="{ $link }">群组贴纸包</a>中移除 🗑
 sticker-delete-empty_reply = 请回复您想删除的贴纸 🗑
+sticker-move-usage = 请回复群组贴纸包中的贴纸并附上新位置，例如 <code>/qpos 1</code> 📌
+sticker-move-suc = 已移动到您的<a href="{ $link }">群组贴纸包</a>的第 { $position } 位 📌
 sticker-delete-error-telegram =
     <b>无法移除贴纸 😕</b>
     { $reason }

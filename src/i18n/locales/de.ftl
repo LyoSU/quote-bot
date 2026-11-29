@@ -67,6 +67,7 @@ help =
     • Bewertung aktivieren: <code>/qrate</code>
     • Zum Sticker-Pack speichern: <code>/qs [Emoji]</code>
     • Sticker entfernen: <code>/qd</code> (Auf die Sticker antworten)
+    • Sticker im Pack verschieben: <code>/qpos &lt;n&gt;</code> (als Antwort auf den Sticker)
     • Häufigkeit von Zufallszitaten: <code>/qgab [Anzahl]</code>
     • Ändern des Emoji-Suffix: <code>/qemoji</code> (Sticker-Emoji-Suffix ändern)
     • Emoji-Stil:
@@ -266,6 +267,8 @@ sticker-save-error-need_creator = <b>Fast fertig!</b> { $creator } muss mir zuer
 sticker-save-error-telegram = <b>Ups!</b> Etwas ist schiefgelaufen
 sticker-delete-suc = Von Ihrem <a href="{ $link }">Gruppen-Stickerpack</a> entfernt 🗑
 sticker-delete-empty_reply = Bitte antworten Sie auf einen Sticker, den Sie löschen möchten 🗑
+sticker-move-usage = Antworten Sie auf einen Sticker aus dem Gruppen-Stickerpack und geben Sie die neue Position an, z. B. <code>/qpos 1</code> 📌
+sticker-move-suc = Auf Position { $position } in Ihrem <a href="{ $link }">Gruppen-Stickerpack</a> verschoben 📌
 sticker-delete-error-telegram =
     <b>Sticker konnte nicht entfernt werden 😕</b>
     { $reason }

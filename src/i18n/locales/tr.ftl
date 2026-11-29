@@ -67,6 +67,7 @@ help =
     • Derecelendirmeyi Etkinleştir: <code>/qrate</code>
     • Sticker Paketi Kaydet: <code>/qs [emoji]</code>
     • Sticker Kaldır: <code>/qd</code> (stickera yanıt verin)
+    • Çıkartmayı pakette taşı: <code>/qpos &lt;n&gt;</code> (çıkartmaya yanıt olarak)
     • Rastgele Alıntı Frekansı: <code>/qgab [sayı]</code>
     • Emoji Sonek Değiştir: <code>/qemoji</code> (sticker emoji sonekini değiştirir)
     • Emoji Stili:
@@ -251,6 +252,8 @@ sticker-save-error-need_creator = <b>Az kaldı!</b> { $creator } çıkartmaları
 sticker-save-error-telegram = <b>Oops!</b> Bir şeyler ters gitti
 sticker-delete-suc = <a href="{ $link }">Grup çıkartma paketinizden</a> kaldırıldı 🗑
 sticker-delete-empty_reply = Lütfen silmek istediğiniz bir çıkartmaya yanıt verin 🗑
+sticker-move-usage = Grup paketindeki bir çıkartmaya yeni konumuyla yanıt verin, örneğin <code>/qpos 1</code> 📌
+sticker-move-suc = <a href="{ $link }">Grup çıkartma paketinizde</a> { $position }. konuma taşındı 📌
 sticker-delete-error-telegram =
     <b>Çıkartma kaldırılamadı 😕</b>
     { $reason }

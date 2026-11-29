@@ -67,6 +67,7 @@ help =
     • Reytinqi aktiv et: <code>/qrate</code>
     • Stickeri Paketə Yadda Saxla: <code>/qs [emoji]</code>
     • Stickeri Sil: <code>/qd</code> (stickerə cavab verin)
+    • Stikeri paketdə köçür: <code>/qpos &lt;n&gt;</code> (stikerə cavab olaraq)
     • Təsadüfi Sitat Tezliyi: <code>/qgab [rəqəm]</code>
     • Emoji Sonu Dəyişdir: <code>/qemoji</code> (sticker emoji sonunu dəyiş)
     • Emoji Üslubu:
@@ -251,6 +252,8 @@ sticker-save-error-need_creator = <b>Demək olar ki, hazırdır!</b> { $creator 
 sticker-save-error-telegram = <b>Oops!</b> Bir şey səhv getdi
 sticker-delete-suc = <a href="{ $link }">Qrupun stikerpaka</a>dan çıxarıldı 🗑
 sticker-delete-empty_reply = Zəhmət olmasa silmək istədiyiniz stikerə cavab verin 🗑
+sticker-move-usage = Qrup stikerpakındakı stikerə yeni mövqeyi ilə cavab verin, məsələn <code>/qpos 1</code> 📌
+sticker-move-suc = <a href="{ $link }">Qrupun stikerpakında</a> { $position }-ci mövqeyə köçürüldü 📌
 sticker-delete-error-telegram =
     <b>Stikeri silmək alınmadı 😕</b>
     { $reason }

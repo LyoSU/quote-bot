@@ -67,6 +67,7 @@ help =
     • Beoordeling Inschakelen: <code>/qrate</code>
     • Opslaan in Sticker Pakket: <code>/qs [emoji]</code>
     • Sticker Verwijderen: <code>/qd</code> (antwoord op sticker)
+    • Sticker verplaatsen in pakket: <code>/qpos &lt;n&gt;</code> (antwoord op de sticker)
     • Frequentie Willekeurige Quote: <code>/qgab [nummer]</code>
     • Emoji Achtervoegsel Wijzigen: <code>/qemoji</code> (verander emoji achtervoegsel van sticker)
     • Emoji Stijl:
@@ -269,6 +270,8 @@ sticker-save-error-need_creator = <b>Bijna daar!</b> { $creator } moet mij eerst
 sticker-save-error-telegram = <b>Oeps!</b> Er ging iets mis
 sticker-delete-suc = Verwijderd uit je <a href="{ $link }">groepssticker pakket</a> 🗑
 sticker-delete-empty_reply = Antwoord op een sticker die je wilt verwijderen 🗑
+sticker-move-usage = Antwoord op een sticker uit het groepspakket met de nieuwe positie, bijvoorbeeld <code>/qpos 1</code> 📌
+sticker-move-suc = Verplaatst naar positie { $position } in je <a href="{ $link }">groepssticker pakket</a> 📌
 sticker-delete-error-telegram =
     <b>Oeps!</b> Sticker kon niet worden verwijderd:
     { $reason }

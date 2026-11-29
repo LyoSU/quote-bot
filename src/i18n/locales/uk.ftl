@@ -67,6 +67,7 @@ help =
     • Усі налаштування цитат: <code>/qsettings</code> — колір, стиль емодзі, приватність, оцінки, режим часткового цитування й інше, усе кнопками.
     • Зберегти в Пакет Стікерів: <code>/qs [емодзі]</code>
     • Видалити Стікер: <code>/qd</code> (у відповідь на стікер)
+    • Перемістити Стікер: <code>/qpos &lt;n&gt;</code> (у відповідь на стікер)
 
     📱 <b>Потрібна Допомога?</b>
 
@@ -270,6 +271,8 @@ sticker-save-error-need_creator = <b>Майже готово!</b> { $creator } �
 sticker-save-error-telegram = <b>Ой!</b> Щось пішло не так
 sticker-delete-suc = Видалено з вашого <a href="{ $link }">паку наліпок групи</a> 🗑
 sticker-delete-empty_reply = Будь ласка, відповідайте на наліпку, яку хочете видалити 🗑
+sticker-move-usage = Відповідайте на наліпку з паку групи й вкажіть нову позицію, наприклад <code>/qpos 1</code> 📌
+sticker-move-suc = Переміщено на позицію { $position } у вашому <a href="{ $link }">паку наліпок групи</a> 📌
 sticker-delete-error-telegram =
     <b>Не вдалося видалити наліпку 😕</b>
     { $reason }

@@ -67,6 +67,7 @@ help =
     • Włącz Oceny: <code>/qrate</code>
     • Zapisz do Pakietu Naklejek: <code>/qs [emoji]</code>
     • Usuń Naklejkę: <code>/qd</code> (odpowiedz na naklejkę)
+    • Przenieś naklejkę w pakiecie: <code>/qpos &lt;n&gt;</code> (w odpowiedzi na naklejkę)
     • Częstotliwość Losowych Cytatów: <code>/qgab [number]</code>
     • Zmień Sufiks Emoji: <code>/qemoji</code> (zmień sufiks emoji naklejki)
     • Styl Emoji:
@@ -283,6 +284,8 @@ sticker-save-error-need_creator = <b>Prawie gotowe!</b> { $creator } musi najpie
 sticker-save-error-telegram = <b>Ups!</b> Coś poszło nie tak
 sticker-delete-suc = Usunięto z Twojego <a href="{ $link }">pakietu naklejek grupy</a> 🗑
 sticker-delete-empty_reply = Proszę odpowiedzieć na naklejkę, którą chcesz usunąć 🗑
+sticker-move-usage = Odpowiedz na naklejkę z pakietu grupy, podając nową pozycję, na przykład <code>/qpos 1</code> 📌
+sticker-move-suc = Przeniesiono na pozycję { $position } w Twoim <a href="{ $link }">pakiecie naklejek grupy</a> 📌
 sticker-delete-error-telegram =
     <b>Nie udało się usunąć naklejki 😕</b>
     { $reason }

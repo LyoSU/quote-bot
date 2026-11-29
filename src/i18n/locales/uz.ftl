@@ -67,6 +67,7 @@ help =
     • Baholashni Yoqish: <code>/qrate</code>
     • Stiker Paketiga Saqlash: <code>/qs [emoji]</code>
     • Stikerni O'chirish: <code>/qd</code> (stikerni javob bering)
+    • Stikerni to'plamda ko'chirish: <code>/qpos &lt;n&gt;</code> (stikerga javoban)
     • Tasodifiy Iqtibos Tezligi: <code>/qgab [son]</code>
     • Emoji Suffixni O'zgartirish: <code>/qemoji</code> (stiker emojini o'zgartirish)
     • Emoji Uslubi:
@@ -251,6 +252,8 @@ sticker-save-error-need_creator = <b>Yaqinlashmoqdamiz!</b> Stikerlarni saqlash 
 sticker-save-error-telegram = <b>Oops!</b> Nimadir xato ketdi
 sticker-delete-suc = <a href="{ $link }">Guruh stikerlari to'plamidan</a> olib tashlandi 🗑
 sticker-delete-empty_reply = Iltimos, o'chirmoqchi bo'lgan stikerga javob bering 🗑
+sticker-move-usage = Guruh to'plamidagi stikerga yangi o'rnini ko'rsatib javob bering, masalan <code>/qpos 1</code> 📌
+sticker-move-suc = <a href="{ $link }">Guruh stikerlari to'plamida</a> { $position }-o'ringa ko'chirildi 📌
 sticker-delete-error-telegram =
     <b>Stiker o'chirib bo'lmadi 😕</b>
     { $reason }
