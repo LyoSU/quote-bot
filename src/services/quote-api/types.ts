@@ -43,10 +43,11 @@ export interface QuoteMessageFrom extends QuoteSenderColors {
   first_name?: string
   last_name?: string
   username?: string | null
-  photo?: QuoteFromPhoto
+  /** `false`: show initials only, the renderer looks nothing up (a user who turned on /privacy). */
+  photo?: QuoteFromPhoto | false
   emoji_status?: string
   author_signature?: string
-  /** Made-up id (hidden sender) or a private user: the renderer must never look it up on Telegram. */
+  /** Made-up id (hidden sender): the renderer must never look it up on Telegram. */
   synthetic?: boolean
 }
 

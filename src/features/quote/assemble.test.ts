@@ -340,7 +340,7 @@ describe('assembleQuoteMessages: B2 sender photos', () => {
     expect(started).toEqual([1, 2]) // second lookup was not queued behind the first
     release.forEach((r) => r())
     const out = await run
-    expect(out.messages.map((m) => m.from?.photo?.big_file_id)).toEqual(['p1', 'p2'])
+    expect(out.messages.map((m) => m.from?.photo)).toEqual([{ big_file_id: 'p1' }, { big_file_id: 'p2' }])
   })
 
   it('keeps a photo the message already carries', async () => {
@@ -471,9 +471,9 @@ describe('assembleQuoteMessages: private users', () => {
     )
     const from = out.messages[0]?.from
     expect(from?.name).toBe('A')
-    expect(from?.photo).toBeUndefined()
+    expect(from?.photo).toBe(false) // the renderer must not look the avatar up either
     expect(from?.emoji_status).toBeUndefined()
-    expect(from?.synthetic).toBe(true) // the renderer must not look the avatar up either
+    expect(from?.synthetic).toBeUndefined()
     expect(getSenderPhoto).not.toHaveBeenCalled()
     expect(getUserEmojiStatus).not.toHaveBeenCalled()
     expect(out.privacy).toBe(true)
@@ -485,7 +485,7 @@ describe('assembleQuoteMessages: private users', () => {
       [msg({ message_id: 1, from: { id: 1, first_name: 'A' } }), msg({ message_id: 2, from: { id: 2, first_name: 'B' } })],
       deps({ isUserPrivate: vi.fn(async (id: number) => id === 1), getSenderPhoto }),
     )
-    expect(out.messages[0]?.from?.photo).toBeUndefined()
+    expect(out.messages[0]?.from?.photo).toBe(false)
     expect(out.messages[1]?.from?.photo).toEqual({ big_file_id: 'p2' })
     expect(out.messages[1]?.from?.synthetic).toBeUndefined()
     expect(getSenderPhoto).not.toHaveBeenCalledWith(1)
@@ -499,8 +499,8 @@ describe('assembleQuoteMessages: private users', () => {
     })
     const out = await assembleQuoteMessages([m], deps({ isUserPrivate: vi.fn(async (id: number) => id === 50), getSenderPhoto }))
     expect(out.messages[0]?.from?.name).toBe('Forwarder')
-    expect(out.messages[0]?.from?.photo).toBeUndefined()
-    expect(out.messages[0]?.from?.synthetic).toBe(true)
+    expect(out.messages[0]?.from?.photo).toBe(false)
+    expect(out.messages[0]?.from?.synthetic).toBeUndefined()
     expect(getSenderPhoto).not.toHaveBeenCalledWith(50)
   })
 })

@@ -355,8 +355,8 @@ export async function assembleQuoteMessages(
       authorTag: tagText,
       authorTagRole: tagText ? (authorRole ?? 'member') : undefined,
     })
-    // `synthetic` stops the renderer's own avatar lookup (getChat / public userpic).
-    if (displayPrivate && message.from) message.from.synthetic = true
+    // `photo: false` stops the renderer's own avatar lookup (getChat / public userpic).
+    if (displayPrivate && message.from) message.from.photo = false
     messages.push(message)
 
     lastSenderId = effectiveSenderId
