@@ -106,6 +106,7 @@ async function handleQuote(ctx: BotContext): Promise<void> {
       })
     | undefined
   if (!trigger || trigger.message_id === undefined) return
+  const isBusiness = Boolean(ctx.businessMessage)
 
   // Flood gate — before parsing, message fetching or any DB work.
   const rate = checkQuoteRate(ctx.from?.id, ctx.chat?.id ?? trigger.chat?.id ?? 0)
@@ -144,7 +145,9 @@ async function handleQuote(ctx: BotContext): Promise<void> {
   // user wants merged into one quote — and a `/q` typed right after a forward
   // should re-quote that batch with its flags rather than spawn a second quote.
   // The batcher owns those cases; everything else renders inline immediately.
-  if (!isGuest && ctx.chat?.type === 'private') {
+  // A business chat shares its id with the bot's DM with that user, so its `/q`
+  // must not flush (and re-flag) a DM batch keyed by the same id.
+  if (!isGuest && !isBusiness && ctx.chat?.type === 'private') {
     // Thread the quote onto the first forwarded message (lowest message_id),
     // matching the legacy bot — a PM forward should reply to what it quotes.
     if (
@@ -166,6 +169,7 @@ async function handleQuote(ctx: BotContext): Promise<void> {
     chatId,
     isPrivate,
     isGuest,
+    isBusiness,
     count: flag.count,
     // The block needs the quoted message's own reply, fetched from the server —
     // whether the flag or the setting asked for it.

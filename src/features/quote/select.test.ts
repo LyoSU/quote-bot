@@ -275,6 +275,28 @@ describe('selectSourceMessages', () => {
     expect(td.getMessages).not.toHaveBeenCalled()
   })
 
+  it('never calls the server for a business chat (it shares its id with the bot DM)', async () => {
+    const td = fetcher([{ message_id: 10, text: 'from the bot DM', date: 0 } as ApiMessage])
+    for (const over of [
+      { count: 5 },
+      { count: 1, needReply: true },
+      { count: 1, reply: { ...reply, media_group_id: 'g', photo: [{ file_id: 'p', file_unique_id: 'u', width: 1, height: 1 }] } },
+    ]) {
+      const sel = await selectSourceMessages({
+        trigger: trigger({ reply_to_message: over.reply ?? reply }),
+        chatId: 1,
+        isPrivate: true,
+        isGuest: false,
+        isBusiness: true,
+        count: over.count,
+        needReply: over.needReply,
+        fetcher: td,
+      })
+      expect(sel.messages.map((m) => m.message_id)).toEqual([10])
+    }
+    expect(td.getMessages).not.toHaveBeenCalled()
+  })
+
   it('uses an external reply tagged with the trigger id', async () => {
     const sel = await selectSourceMessages({
       trigger: trigger({ external_reply: { text: 'from channel' }, quote: { text: 'q' } }),

@@ -237,3 +237,38 @@ describe('handleQuote reply block', () => {
     expect(vi.mocked(selectSourceMessages).mock.calls.at(-1)![0].needReply).toBe(false)
   })
 })
+
+describe('handleQuote in a business chat', () => {
+  // A business chat and the bot's own DM with that user share one chat id.
+  const chat = { id: 4242, type: 'private' }
+
+  function dmCtx(message: Record<string, unknown>): BotContext {
+    const { ctx } = groupCtx()
+    Object.assign(ctx, { chat, message: { chat, ...message }, group: undefined, reply: vi.fn(async () => ({})) })
+    return ctx
+  }
+
+  it("uses only the embedded messages and leaves the DM's pending batch alone", async () => {
+    // A forward in the bot DM opens a pending batch for this chat id…
+    await handleQuote(dmCtx({ message_id: 1, text: 'fwd', forward_origin: { type: 'hidden_user', sender_user_name: 'Z', date: 0 } }))
+
+    const { ctx } = groupCtx()
+    const businessMessage = {
+      message_id: 9,
+      text: '/q 5',
+      chat,
+      business_connection_id: 'bc1',
+      reply_to_message: { message_id: 8, text: 'x', from: { id: 3, first_name: 'X' } },
+    }
+    Object.assign(ctx, { chat, group: undefined, businessMessage, reply: vi.fn(async () => ({})) })
+    vi.mocked(selectSourceMessages).mockClear()
+    await handleQuote(ctx)
+
+    // …which the business `/q` must neither flush nor be swallowed by.
+    expect(selectSourceMessages).toHaveBeenCalledTimes(1)
+    expect(vi.mocked(selectSourceMessages).mock.calls[0]![0].isBusiness).toBe(true)
+
+    // Flush the DM batch so it can't leak into other tests.
+    await handleQuote(dmCtx({ message_id: 2, text: '/q' }))
+  })
+})

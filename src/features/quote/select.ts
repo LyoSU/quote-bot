@@ -22,6 +22,13 @@ export interface SelectParams {
   chatId: number
   isPrivate: boolean
   isGuest: boolean
+  /**
+   * A business-connection update. The server's getMessages takes no
+   * business_connection_id, and a business chat shares its id with the bot's
+   * own DM with that user — a fetch could pull DM messages into the business
+   * chat. So, like guest mode, only the embedded messages are used.
+   */
+  isBusiness?: boolean
   /** `flag.count` (negative = quote backwards). */
   count?: number
   /**
@@ -69,12 +76,13 @@ function clampCount(raw: number | undefined): { count: number; backwards: boolea
  *   - private chat, no reply     → quote the trigger message itself
  *   - group, no reply            → nothing (caller shows `empty_forward`)
  *   - external reply (channel…)  → quote that, tagged with the trigger id
- *   - guest / count==1 / no srv  → just the rich native message
+ *   - guest / business / count==1 / no srv → just the rich native message
  *   - otherwise                  → server range fetch, native message as fallback
  */
 export async function selectSourceMessages(params: SelectParams): Promise<Selection> {
   const { trigger, chatId, isPrivate, isGuest, fetcher } = params
   const { count, backwards } = clampCount(params.count)
+  const canFetch = !isGuest && !params.isBusiness && fetcher.isHealthy()
 
   // In a forum topic every non-reply message "replies" to the topic's
   // creation service message — that's the topic root, not a quoted message.
@@ -103,12 +111,12 @@ export async function selectSourceMessages(params: SelectParams): Promise<Select
   // replied (quoted) message, carried as `selection`. A `quote` already on the
   // source itself means something else entirely: that message quoted a
   // fragment of ITS parent — buildQuoteMessage shows it on the reply block.
-  if (isGuest || count === 1 || !fetcher.isHealthy()) {
+  if (!canFetch || count === 1) {
     // The r flag needs the quoted message's own reply linkage, which the
     // native object never carries — graft it from a server fetch onto the
     // native message (still the richer base). Best-effort: server can't see
     // it → no block.
-    if (params.needReply && !isGuest && fetcher.isHealthy() && !firstMessage.reply_to_message) {
+    if (params.needReply && canFetch && !firstMessage.reply_to_message) {
       const [fetched] = await fetcher
         .getMessages(chatId, [firstMessage.message_id])
         .catch(() => [] as ApiMessage[])
@@ -118,7 +126,7 @@ export async function selectSourceMessages(params: SelectParams): Promise<Select
     }
     if (selection) firstMessage = { ...firstMessage, selection }
     // An album is one quote: bring in its other items (needs the server).
-    if (!isGuest && fetcher.isHealthy() && firstMessage.media_group_id) {
+    if (canFetch && firstMessage.media_group_id) {
       return { messages: await expandAlbums([firstMessage], chatId, fetcher) }
     }
     return { messages: [firstMessage] }
