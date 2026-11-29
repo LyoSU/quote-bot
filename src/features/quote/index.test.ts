@@ -12,13 +12,15 @@ vi.mock('./persist', () => ({ persistQuote: vi.fn() }))
 vi.mock('../../db/repositories/group-repository', () => ({ incrementQuoteCounter: vi.fn(async () => 5) }))
 vi.mock('../../services/quote-api/client', () => ({ generateQuote: vi.fn() }))
 vi.mock('../../middlewares/fresh-settings', () => ({ refreshSettings: vi.fn() }))
+vi.mock('./select', () => ({ selectSourceMessages: vi.fn(async () => ({ messages: [] })) }))
 
-import { renderQuote } from './index'
+import { handleQuote, renderQuote } from './index'
 import { parseQuoteArgs } from './parse-args'
 import { generateQuote } from '../../services/quote-api/client'
 import { incrementQuoteCounter } from '../../db/repositories/group-repository'
 import { assembleQuoteMessages } from './assemble'
 import { refreshSettings } from '../../middlewares/fresh-settings'
+import { selectSourceMessages } from './select'
 
 /** Minimal valid PNG header (signature + IHDR) with the given dimensions. */
 function png(width: number, height: number): Buffer {
@@ -200,5 +202,38 @@ describe('renderQuote settings resolution', () => {
     ctx.user = { settings: { quote: { media: true } } } as never
     await renderQuote(ctx, sources, parseQuoteArgs(''), { isGuest: false, replyToId: 1 })
     expect(vi.mocked(assembleQuoteMessages).mock.calls.at(-1)![1].forceMedia).toBe(false)
+  })
+})
+
+describe('handleQuote reply block', () => {
+  function commandCtx(text: string, chatId: number): BotContext {
+    const { ctx } = groupCtx()
+    const message = {
+      message_id: 2,
+      text,
+      chat: { id: chatId, type: 'supergroup' },
+      reply_to_message: { message_id: 1, text: 'x', from: { id: 3, first_name: 'X' } },
+    }
+    Object.assign(ctx, { chat: message.chat, message, reply: vi.fn(async () => ({})) })
+    return ctx
+  }
+
+  it('fetches the quoted message\'s own reply when the setting shows it', async () => {
+    // The setting turns the reply block on in assemble, but without the
+    // server-side graft the quoted message has no reply linkage to show.
+    const ctx = commandCtx('/q', -201)
+    ctx.group!.settings!.quote = { showReply: true } as never
+    await handleQuote(ctx)
+    expect(vi.mocked(selectSourceMessages).mock.calls.at(-1)![0].needReply).toBe(true)
+  })
+
+  it('fetches it for the r flag', async () => {
+    await handleQuote(commandCtx('/q r', -202))
+    expect(vi.mocked(selectSourceMessages).mock.calls.at(-1)![0].needReply).toBe(true)
+  })
+
+  it("doesn't fetch it when neither asks", async () => {
+    await handleQuote(commandCtx('/q', -203))
+    expect(vi.mocked(selectSourceMessages).mock.calls.at(-1)![0].needReply).toBe(false)
   })
 })

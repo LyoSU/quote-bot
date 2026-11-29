@@ -68,6 +68,14 @@ function pickFlag(...values: (boolean | null | undefined)[]): boolean {
   return false
 }
 
+/**
+ * The reply block shown without the `r` flag (settings). Same rule as every
+ * other look setting: the group's value when it set one, else the caller's.
+ */
+function defaultShowReply(ctx: BotContext): boolean {
+  return pickFlag(ctx.group?.settings?.quote?.showReply, ctx.user?.settings?.quote?.showReply)
+}
+
 /** Resolves the `/q` argument string from a command, mention, or forward. */
 function extractArgString(ctx: BotContext, rawText: string, mentionForm: boolean): string {
   let text = rawText
@@ -159,7 +167,9 @@ async function handleQuote(ctx: BotContext): Promise<void> {
     isPrivate,
     isGuest,
     count: flag.count,
-    needReply: flag.reply,
+    // The block needs the quoted message's own reply, fetched from the server —
+    // whether the flag or the setting asked for it.
+    needReply: flag.reply || defaultShowReply(ctx),
     fetcher: botApi,
   })
 
@@ -235,7 +245,7 @@ async function renderQuote(
   // Same rule as every other look setting: the group's value when it set one,
   // otherwise the caller's own.
   const defaultMedia = pickFlag(group?.settings?.quote?.media, user?.settings?.quote?.media)
-  const defaultReply = pickFlag(group?.settings?.quote?.showReply, user?.settings?.quote?.showReply)
+  const defaultReply = defaultShowReply(ctx)
   const defaultCrop = pickFlag(group?.settings?.quote?.crop, user?.settings?.quote?.crop)
   const quoteMode =
     (pickSetting(group?.settings?.quote?.partialMode, user?.settings?.quote?.partialMode) as
