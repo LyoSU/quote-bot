@@ -288,7 +288,14 @@ random-empty = No highly-rated quotes in this group yet! Start rating some quote
 random-gab = Random quote frequency set to { $gab } ✨
 hidden-settings-enable = Sender search enabled 🔍
 hidden-settings-disable = Sender search disabled 🔄
-privacy-settings-enable = Privacy mode activated 🔒 Your info will be hidden in quotes
+privacy-settings-enable =
+    Privacy mode on 🔒
+
+    In quotes of your messages, your profile photo and emoji status are hidden — just your name and initials. Saved quotes aren't linked to you: they won't appear under your name in the app.
+privacy-settings-enable-group =
+    Privacy mode on for this group 🔒
+
+    Quotes saved here aren't linked to their authors: they won't appear under anyone's name in the app. The stickers themselves don't change.
 privacy-settings-disable = Privacy mode deactivated 🔓
 top-info = <b>✨ Top Quoted Messages</b>
 top-open = View Top Quotes
@@ -430,7 +437,7 @@ qs-cat-content-desc =
 qs-cat-privacy-desc =
     <b>🔒 Privacy</b>
 
-    • <b>Privacy</b> — saved quotes aren't linked to their author (they won't appear under your name in the app). The sticker itself is unchanged.
+    • <b>Privacy</b> — saved quotes aren't linked to their author (they won't appear under your name in the app). Turned on for yourself, it also hides your profile photo and emoji status in quotes of your messages.
     • <b>Sender search</b> — try to identify the original author of a forwarded message whose account is hidden.
 qs-cat-group-desc =
     <b>👥 Group</b>

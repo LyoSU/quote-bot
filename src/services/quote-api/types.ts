@@ -46,7 +46,7 @@ export interface QuoteMessageFrom extends QuoteSenderColors {
   photo?: QuoteFromPhoto
   emoji_status?: string
   author_signature?: string
-  /** Made-up id (hidden sender): the renderer must never look it up on Telegram. */
+  /** Made-up id (hidden sender) or a private user: the renderer must never look it up on Telegram. */
   synthetic?: boolean
 }
 

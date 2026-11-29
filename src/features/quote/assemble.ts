@@ -58,7 +58,10 @@ export interface AssembleDeps {
   getSenderColors?: (telegramId: number) => Promise<QuoteSenderColors | undefined>
   /** Resolve a hidden-user forward by display name (DB lookup). */
   enrichHidden: (name: string) => Promise<Sender | null>
-  /** Whether a quoted user enabled privacy mode. */
+  /**
+   * Whether a quoted user enabled privacy mode: the quote isn't linked to them,
+   * and they're shown without a profile photo or emoji status (never looked up).
+   */
   isUserPrivate: (telegramId: number) => Promise<boolean>
   /**
    * Premium emoji status (custom_emoji_id) for a user — served by the custom
@@ -233,11 +236,21 @@ export async function assembleQuoteMessages(
 
   const merged = mergeAlbums(sources)
 
+  // Only real users (positive ids) have a privacy setting.
+  const isPrivateUser = (id: number | undefined): Promise<boolean> =>
+    typeof id === 'number' && id > 0 && !isSyntheticId(id) ? deps.isUserPrivate(id) : Promise.resolve(false)
+
   // Profile photos: kick every lookup off up-front so they run in parallel with
   // each other and with the per-message awaits below (the resolver caches, so
-  // the later `await` in the loop just joins the in-flight promise).
-  if (deps.getSenderPhoto) {
-    for (const raw of merged) for (const id of photoCandidateIds(raw)) void deps.getSenderPhoto(id).catch(() => undefined)
+  // the later `await` in the loop just joins the in-flight promise). A private
+  // user's photo is never looked up.
+  const getSenderPhoto = deps.getSenderPhoto
+  if (getSenderPhoto) {
+    for (const raw of merged) {
+      for (const id of photoCandidateIds(raw)) {
+        void isPrivateUser(id).then((priv) => (priv ? undefined : getSenderPhoto(id))).catch(() => undefined)
+      }
+    }
   }
   // Same for profile colors: the author, forward origins and the reply's sender.
   if (deps.getSenderColors) {
@@ -266,10 +279,11 @@ export async function assembleQuoteMessages(
     if (raw.message_id === undefined) continue
 
     let from = await resolveSender(raw, deps)
+    const fromPrivate = await isPrivateUser(from.id)
 
     // Premium emoji status rides next to the name; the Bot API never
     // includes it, so resolve through the Bot API server (positive id = real user).
-    if (!from.emoji_status && typeof from.id === 'number' && from.id > 0) {
+    if (!fromPrivate && !from.emoji_status && typeof from.id === 'number' && from.id > 0) {
       const status = await deps.getUserEmojiStatus(from.id)
       if (status) from = { ...from, emoji_status: status }
     }
@@ -295,9 +309,7 @@ export async function assembleQuoteMessages(
     const isFirstInStreak = lastSenderId === null || effectiveSenderId !== lastSenderId
 
     // Quote-level privacy: any quoted user (or the group) can request it.
-    if (!privacy && from.id && !isSyntheticId(from.id)) {
-      if (await deps.isUserPrivate(from.id)) privacy = true
-    }
+    if (fromPrivate) privacy = true
 
     const forward = forwarded && !attributeToOrigin ? buildForward(raw, labels) : undefined
     const displayFromBase: Sender = groupForwarder
@@ -309,7 +321,11 @@ export async function assembleQuoteMessages(
           photo: groupForwarder.photo,
         }
       : from
-    const displayFrom = await withColors(await withPhoto(displayFromBase))
+    // A private user is drawn with initials only: no photo, no emoji status.
+    const displayPrivate = groupForwarder ? await isPrivateUser(groupForwarder.id) : fromPrivate
+    const displayFrom = await withColors(
+      displayPrivate ? { ...displayFromBase, photo: undefined, emoji_status: undefined } : await withPhoto(displayFromBase),
+    )
 
     // A forwarder header must not display either the forwarder's role or the
     // original author's role under the forwarder's name.
@@ -318,29 +334,30 @@ export async function assembleQuoteMessages(
     // Owners/admins without a custom title still get Telegram's default label.
     const tagText = authorTag ?? (authorRole ? deps.roleLabels?.[authorRole] : undefined)
 
-    messages.push(
-      buildQuoteMessage({
-        source: raw,
-        from: displayFrom,
-        replyFrom:
-          deps.showReply && raw.reply_to_message
-            ? await resolveReplyFromWithColors(raw.reply_to_message, deps, withColors)
-            : null,
-        isFirstInStreak,
-        showReply: deps.showReply,
-        forward,
-        crop: deps.crop,
-        forceMedia: deps.forceMedia,
-        textOnly: deps.textOnly,
-        unsupportedText: deps.unsupportedText,
-        labels,
-        quoteMode: deps.quoteMode,
-        showSenderTag: deps.showSenderTag,
-        showTopic: deps.showTopic,
-        authorTag: tagText,
-        authorTagRole: tagText ? (authorRole ?? 'member') : undefined,
-      }),
-    )
+    const message = buildQuoteMessage({
+      source: raw,
+      from: displayFrom,
+      replyFrom:
+        deps.showReply && raw.reply_to_message
+          ? await resolveReplyFromWithColors(raw.reply_to_message, deps, withColors)
+          : null,
+      isFirstInStreak,
+      showReply: deps.showReply,
+      forward,
+      crop: deps.crop,
+      forceMedia: deps.forceMedia,
+      textOnly: deps.textOnly,
+      unsupportedText: deps.unsupportedText,
+      labels,
+      quoteMode: deps.quoteMode,
+      showSenderTag: deps.showSenderTag,
+      showTopic: deps.showTopic,
+      authorTag: tagText,
+      authorTagRole: tagText ? (authorRole ?? 'member') : undefined,
+    })
+    // `synthetic` stops the renderer's own avatar lookup (getChat / public userpic).
+    if (displayPrivate && message.from) message.from.synthetic = true
+    messages.push(message)
 
     lastSenderId = effectiveSenderId
   }

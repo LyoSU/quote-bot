@@ -88,11 +88,12 @@ settingsFeature.hears(/^\/hidden\b/i, onlyAdmin, freshSettings, async (ctx) => {
   await replyHtml(ctx, ctx.t(next ? 'hidden-settings-enable' : 'hidden-settings-disable'))
 })
 
-// /privacy — toggle privacy mode.
+// /privacy — toggle privacy mode. A user's also hides their photo and emoji status in quotes.
 settingsFeature.command('privacy', onlyAdmin, freshSettings, async (ctx) => {
   const next = await toggleSetting(ctx, 'privacy', false)
   if (next === null) return
-  await replyHtml(ctx, ctx.t(next ? 'privacy-settings-enable' : 'privacy-settings-disable'))
+  const enabled = ctx.group ? 'privacy-settings-enable-group' : 'privacy-settings-enable'
+  await replyHtml(ctx, ctx.t(next ? enabled : 'privacy-settings-disable'))
 })
 
 // /qrate — toggle group rating buttons (group only).

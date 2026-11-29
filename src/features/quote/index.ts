@@ -269,7 +269,7 @@ async function renderQuote(
   }
 
   // ---- Assemble into renderer messages ----
-  const privacyCache = new Map<number, boolean>()
+  const privacyCache = new Map<number, Promise<boolean>>()
   const memberCache = new Map<number, boolean>()
   const authorTagCache = new Map<number, Promise<string | undefined>>()
   const deps: AssembleDeps = {
@@ -306,13 +306,14 @@ async function renderQuote(
     roleLabels: { owner: ctx.t('quote-tag-owner'), admin: ctx.t('quote-tag-admin') },
     enrichHidden: (name) => resolveHiddenSender(name),
     getUserEmojiStatus: (telegramId) => botApi.getUserEmojiStatus(telegramId),
-    isUserPrivate: async (telegramId) => {
+    isUserPrivate: (telegramId) => {
+      // The promise is cached: the photo prefetch and the per-message pass ask concurrently.
       const cached = privacyCache.get(telegramId)
-      if (cached !== undefined) return cached
-      const u = await User.findOne({ telegram_id: telegramId }).select('settings.privacy').lean<{
-        settings?: { privacy?: boolean }
-      }>()
-      const isPriv = Boolean(u?.settings?.privacy)
+      if (cached) return cached
+      const isPriv = User.findOne({ telegram_id: telegramId })
+        .select('settings.privacy')
+        .lean<{ settings?: { privacy?: boolean } }>()
+        .then((u) => Boolean(u?.settings?.privacy))
       privacyCache.set(telegramId, isPriv)
       return isPriv
     },

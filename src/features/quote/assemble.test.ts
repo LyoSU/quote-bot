@@ -459,3 +459,48 @@ describe('assembleQuoteMessages: profile accent colors', () => {
     for (const [id] of getSenderColors.mock.calls as unknown as [number][]) expect(isSyntheticId(id)).toBe(false)
   })
 })
+
+describe('assembleQuoteMessages: private users', () => {
+  it('hides a private author’s photo and emoji status, and never looks them up', async () => {
+    const getSenderPhoto = vi.fn(async () => ({ big_file_id: 'BIG' }))
+    const getUserEmojiStatus = vi.fn(async () => '5260463297979504556')
+    const m = msg({ from: { id: 1, first_name: 'A', emoji_status: 'E', photo: { big_file_id: 'OWN' } } })
+    const out = await assembleQuoteMessages(
+      [m],
+      deps({ isUserPrivate: vi.fn(async (id: number) => id === 1), getSenderPhoto, getUserEmojiStatus }),
+    )
+    const from = out.messages[0]?.from
+    expect(from?.name).toBe('A')
+    expect(from?.photo).toBeUndefined()
+    expect(from?.emoji_status).toBeUndefined()
+    expect(from?.synthetic).toBe(true) // the renderer must not look the avatar up either
+    expect(getSenderPhoto).not.toHaveBeenCalled()
+    expect(getUserEmojiStatus).not.toHaveBeenCalled()
+    expect(out.privacy).toBe(true)
+  })
+
+  it('keeps the photo of other senders in the same quote', async () => {
+    const getSenderPhoto = vi.fn(async (id: number) => ({ big_file_id: `p${id}` }))
+    const out = await assembleQuoteMessages(
+      [msg({ message_id: 1, from: { id: 1, first_name: 'A' } }), msg({ message_id: 2, from: { id: 2, first_name: 'B' } })],
+      deps({ isUserPrivate: vi.fn(async (id: number) => id === 1), getSenderPhoto }),
+    )
+    expect(out.messages[0]?.from?.photo).toBeUndefined()
+    expect(out.messages[1]?.from?.photo).toEqual({ big_file_id: 'p2' })
+    expect(out.messages[1]?.from?.synthetic).toBeUndefined()
+    expect(getSenderPhoto).not.toHaveBeenCalledWith(1)
+  })
+
+  it('hides a private forwarder shown in the header', async () => {
+    const getSenderPhoto = vi.fn(async (id: number) => ({ big_file_id: `p${id}` }))
+    const m = msg({
+      from: { id: 50, first_name: 'Forwarder' },
+      forward_origin: { type: 'user', sender_user: { id: 7, first_name: 'Orig' } },
+    })
+    const out = await assembleQuoteMessages([m], deps({ isUserPrivate: vi.fn(async (id: number) => id === 50), getSenderPhoto }))
+    expect(out.messages[0]?.from?.name).toBe('Forwarder')
+    expect(out.messages[0]?.from?.photo).toBeUndefined()
+    expect(out.messages[0]?.from?.synthetic).toBe(true)
+    expect(getSenderPhoto).not.toHaveBeenCalledWith(50)
+  })
+})
