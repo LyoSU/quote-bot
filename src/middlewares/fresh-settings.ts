@@ -18,21 +18,22 @@ const log = logger.child({ module: 'fresh-settings' })
  * update.
  *
  * The fresh value is written into the cached doc in place, so later updates
- * see it too. On a DB error the cached copy is kept — a stale look beats a
- * failed quote.
+ * see it too. The two reads are independent: on a DB error that doc keeps its
+ * cached copy (a stale look beats a failed quote), and the result says which
+ * docs are authoritative so a caller can be conservative about the rest.
  */
-export async function refreshSettings(ctx: BotContext): Promise<void> {
+export async function refreshSettings(ctx: BotContext): Promise<{ user: boolean; group: boolean }> {
   const { user, group } = ctx
-  try {
-    const [u, g] = await Promise.all([
-      user ? User.findById(user._id).select({ settings: 1 }).lean<{ settings?: typeof user.settings }>() : null,
-      group ? Group.findById(group._id).select({ settings: 1 }).lean<{ settings?: typeof group.settings }>() : null,
-    ])
-    if (user && u?.settings) user.settings = u.settings
-    if (group && g?.settings) group.settings = g.settings
-  } catch (err) {
-    log.warn({ err }, 'settings refresh failed, using cached copy')
+  const [u, g] = await Promise.allSettled([
+    user ? User.findById(user._id).select({ settings: 1 }).lean<{ settings?: typeof user.settings }>() : null,
+    group ? Group.findById(group._id).select({ settings: 1 }).lean<{ settings?: typeof group.settings }>() : null,
+  ])
+  if (user && u.status === 'fulfilled' && u.value?.settings) user.settings = u.value.settings
+  if (group && g.status === 'fulfilled' && g.value?.settings) group.settings = g.value.settings
+  for (const r of [u, g]) {
+    if (r.status === 'rejected') log.warn({ err: r.reason }, 'settings refresh failed, using cached copy')
   }
+  return { user: u.status === 'fulfilled', group: g.status === 'fulfilled' }
 }
 
 /** Route-level form of {@link refreshSettings} for handlers that read settings. */

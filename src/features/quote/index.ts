@@ -211,7 +211,7 @@ async function renderQuote(
   const trigger = opts.trigger
   // A change made in the Mini App must show up on the very next quote, not
   // after the context cache expires.
-  await refreshSettings(ctx)
+  const fresh = await refreshSettings(ctx)
   const group = ctx.group
   const user = ctx.user
   const chatType = isGuest ? 'private' : (ctx.chat?.type ?? 'private')
@@ -435,7 +435,9 @@ async function renderQuote(
     }
 
     if (group) {
-      const storeText = group.settings?.archive?.storeText ?? true
+      // Unknown archive setting (the re-read failed) → don't archive: the
+      // cached copy may predate an admin opting out in the Mini App.
+      const storeText = fresh.group && (group.settings?.archive?.storeText ?? true)
       void persistQuote({
         group,
         user,

@@ -11,7 +11,9 @@ vi.mock('./assemble', () => ({
 vi.mock('./persist', () => ({ persistQuote: vi.fn() }))
 vi.mock('../../db/repositories/group-repository', () => ({ incrementQuoteCounter: vi.fn(async () => 5) }))
 vi.mock('../../services/quote-api/client', () => ({ generateQuote: vi.fn() }))
-vi.mock('../../middlewares/fresh-settings', () => ({ refreshSettings: vi.fn() }))
+vi.mock('../../middlewares/fresh-settings', () => ({
+  refreshSettings: vi.fn(async () => ({ user: true, group: true })),
+}))
 vi.mock('./select', () => ({ selectSourceMessages: vi.fn(async () => ({ messages: [] })) }))
 
 import { handleQuote, renderQuote } from './index'
@@ -21,6 +23,7 @@ import { incrementQuoteCounter } from '../../db/repositories/group-repository'
 import { assembleQuoteMessages } from './assemble'
 import { refreshSettings } from '../../middlewares/fresh-settings'
 import { selectSourceMessages } from './select'
+import { persistQuote } from './persist'
 
 /** Minimal valid PNG header (signature + IHDR) with the given dimensions. */
 function png(width: number, height: number): Buffer {
@@ -187,6 +190,14 @@ describe('renderQuote settings resolution', () => {
     vi.mocked(refreshSettings).mockClear()
     await renderQuote(ctx, sources, parseQuoteArgs(''), { isGuest: false, replyToId: 1 })
     expect(refreshSettings).toHaveBeenCalledWith(ctx)
+  })
+
+  it("doesn't archive text when the group's settings couldn't be re-read", async () => {
+    const { ctx } = groupCtx()
+    vi.mocked(persistQuote).mockClear()
+    vi.mocked(refreshSettings).mockResolvedValueOnce({ user: true, group: false })
+    await renderQuote(ctx, sources, parseQuoteArgs(''), { isGuest: false, replyToId: 1 })
+    expect(vi.mocked(persistQuote).mock.calls.at(-1)![0].storeText).toBe(false)
   })
 
   it("falls back to the caller's content flags when the group set none", async () => {
