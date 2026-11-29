@@ -1,6 +1,6 @@
 import { Composer } from 'grammy'
 import type { BotContext } from '../../core/types'
-import { onlyAdmin, onlyGroup } from '../../middlewares/guards'
+import { addressedToMe, onlyAdmin, onlyGroup } from '../../middlewares/guards'
 import { updateUserSettings } from '../../db/repositories/user-repository'
 import { updateGroupSettings } from '../../db/repositories/group-repository'
 import { freshSettings } from '../../middlewares/fresh-settings'
@@ -52,7 +52,7 @@ async function toggleSetting(ctx: BotContext, field: 'hidden' | 'privacy', dflt:
 export const settingsFeature = new Composer<BotContext>()
 
 // /qcolor [color] — default quote background (group or personal).
-settingsFeature.hears(/^\/qcolor(?:@\S+)?(?:\s+(.+))?$/i, onlyAdmin, async (ctx) => {
+settingsFeature.hears(/^\/qcolor(?:@\S+)?(?:\s+(.+))?$/i, addressedToMe, onlyAdmin, async (ctx) => {
   const arg = ctx.match?.[1]?.trim()
   let color = DEFAULT_BACKGROUND
   if (arg) {
@@ -83,7 +83,7 @@ settingsFeature.command('qemoji', onlyAdmin, async (ctx) => {
 })
 
 // /hidden — toggle sender search (forward attribution).
-settingsFeature.hears(/^\/hidden\b/i, onlyAdmin, freshSettings, async (ctx) => {
+settingsFeature.hears(/^\/hidden\b/i, addressedToMe, onlyAdmin, freshSettings, async (ctx) => {
   const next = await toggleSetting(ctx, 'hidden', true)
   if (next === null) return
   await replyHtml(ctx, ctx.t(next ? 'hidden-settings-enable' : 'hidden-settings-disable'))
@@ -98,7 +98,7 @@ settingsFeature.command('privacy', onlyAdmin, freshSettings, async (ctx) => {
 })
 
 // /qrate — toggle group rating buttons (group only).
-settingsFeature.hears(/^\/qrate\b/i, onlyGroup, onlyAdmin, freshSettings, async (ctx) => {
+settingsFeature.hears(/^\/qrate\b/i, addressedToMe, onlyGroup, onlyAdmin, freshSettings, async (ctx) => {
   if (!ctx.group) return
   const next = !(ctx.group.settings?.rate ?? true)
   await updateGroupSettings(ctx.group, { 'settings.rate': next })
@@ -106,7 +106,7 @@ settingsFeature.hears(/^\/qrate\b/i, onlyGroup, onlyAdmin, freshSettings, async 
 })
 
 // /qgab <n> — random-quote frequency (group only).
-settingsFeature.hears(/^\/qgab(?:@\S+)?\s+(\d+)/i, onlyGroup, onlyAdmin, async (ctx) => {
+settingsFeature.hears(/^\/qgab(?:@\S+)?\s+(\d+)/i, addressedToMe, onlyGroup, onlyAdmin, async (ctx) => {
   const gab = parseInt(ctx.match?.[1] ?? '0', 10)
   if (ctx.group) {
     await updateGroupSettings(ctx.group, { 'settings.randomQuoteGab': gab })

@@ -2,7 +2,7 @@ import { Composer, GrammyError, InputFile } from 'grammy'
 import type { InputSticker, Message, PhotoSize } from 'grammy/types'
 import { randomUUID } from 'node:crypto'
 import type { BotContext } from '../../core/types'
-import { onlyAdmin, onlyGroup } from '../../middlewares/guards'
+import { addressedToMe, onlyAdmin, onlyGroup } from '../../middlewares/guards'
 import { Quote } from '../../db/models'
 import { setGroupStickerSet } from '../../db/repositories/group-repository'
 import { downloadTelegramFile, StickerTooLargeError, toStickerWebp } from './image'
@@ -78,7 +78,7 @@ fstikFeature.hears(/^\/qs\b/i, async (ctx, next) => {
 })
 
 // /qs [emoji] — save the replied image/sticker into the group's pack.
-fstikFeature.hears(/^\/qs(?:@\S+)?(?:\s+(.+))?/i, onlyGroup, onlyAdmin, async (ctx) => {
+fstikFeature.hears(/^\/qs\b(?:@\S+)?(?:\s+(.+))?/i, addressedToMe, onlyGroup, onlyAdmin, async (ctx) => {
   if (!ctx.group) return
   const reply = ctx.message?.reply_to_message
   if (!reply) return replyHtml(ctx, ctx.t('sticker-empty_forward'))

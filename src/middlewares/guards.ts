@@ -13,6 +13,16 @@ function denyHtml(ctx: BotContext, key: string): Promise<void> {
   return replyPrivately(ctx, ctx.t(key), { parse_mode: 'HTML' })
 }
 
+/**
+ * For regex-routed commands (`hears`): skips a `/cmd@OtherBot` addressed to a
+ * different bot — `command()` checks this itself, a regex doesn't.
+ */
+export async function addressedToMe(ctx: BotContext, next: NextFunction): Promise<void> {
+  const target = /^\/\w+@(\w+)/.exec(ctx.msg?.text ?? ctx.msg?.caption ?? '')?.[1]
+  if (target && target.toLowerCase() !== ctx.me?.username?.toLowerCase()) return
+  return next()
+}
+
 /** Passes only in group/supergroup chats; otherwise replies with `only_group`. */
 export async function onlyGroup(ctx: BotContext, next: NextFunction): Promise<void> {
   if (isGroupChat(ctx)) return next()

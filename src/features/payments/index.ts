@@ -3,6 +3,7 @@ import { Composer, InlineKeyboard } from 'grammy'
 import type { BotContext } from '../../core/types'
 import { config } from '../../config/env'
 import { redactSecrets } from '../../core/redact'
+import { addressedToMe } from '../../middlewares/guards'
 
 /** Donation tiers, in Telegram Stars (XTR). */
 const STAR_AMOUNTS = [50, 250, 500, 1000, 1500, 2500] as const
@@ -63,7 +64,7 @@ paymentsFeature.on('message:successful_payment', async (ctx) => {
 })
 
 // /refund <userId> <telegram_payment_charge_id> — owner only.
-paymentsFeature.hears(/^\/refund(?:@\S+)?\s+(\d+)\s+(\S+)/, async (ctx) => {
+paymentsFeature.hears(/^\/refund(?:@\S+)?\s+(\d+)\s+(\S+)/, addressedToMe, async (ctx) => {
   if (!config.ADMIN_ID || ctx.from?.id !== config.ADMIN_ID) return
   const userId = Number(ctx.match?.[1])
   const chargeId = ctx.match?.[2]
