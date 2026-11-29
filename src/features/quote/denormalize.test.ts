@@ -51,6 +51,15 @@ describe('denormalizeQuote', () => {
     }
   })
 
+  it('counts a merged album as media', () => {
+    const album = [
+      { file_id: 'a', type: 'photo' as const },
+      { file_id: 'b', type: 'video' as const },
+    ]
+    const out = denormalizeQuote([baseMsg({ album })], {})
+    expect(out.hasMedia).toBe(true)
+  })
+
   it('includes forward authors', () => {
     const out = denormalizeQuote(
       [baseMsg({ forward: { label: 'Forwarded from Bob', name: 'Bob', from: { id: 50, kind: 'user' } } })],
