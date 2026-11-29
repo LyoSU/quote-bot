@@ -26,7 +26,10 @@ export function redactDeep(value: unknown, depth = 0, seen = new WeakSet<object>
     if (dom) Object.defineProperty(out, 'name', { value: value.name, enumerable: true })
     Object.defineProperty(out, 'message', { value: redactSecrets(value.message), enumerable: false })
     if (value.stack) Object.defineProperty(out, 'stack', { value: redactSecrets(value.stack), enumerable: false })
-    for (const [k, v] of Object.entries(value)) Object.defineProperty(out, k, { value: redactDeep(v, depth + 1, seen), enumerable: true })
+    for (const [k, v] of Object.entries(value)) {
+      // An enumerable own `cause` (`this.cause = …`) is copied once, below.
+      if (k !== 'cause') Object.defineProperty(out, k, { value: redactDeep(v, depth + 1, seen), enumerable: true })
+    }
     if (value.cause !== undefined) Object.defineProperty(out, 'cause', { value: redactDeep(value.cause, depth + 1, seen), enumerable: false })
     return out
   }

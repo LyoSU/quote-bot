@@ -33,4 +33,12 @@ describe('redactDeep', () => {
     }
     expect(stdSerializers.err(redactDeep(timeout) as Error)).toMatchObject({ name: 'TimeoutError', message: 'timed out <redacted>' })
   })
+
+  it('copies an enumerable own `cause` (e.g. `this.cause = cause`) without throwing', () => {
+    const err = new Error('wrapper')
+    err.cause = new Error(`inner ${TOKEN}`)
+    const out = redactDeep(err) as Error
+    expect(JSON.stringify(stdSerializers.err(out))).not.toContain(TOKEN)
+    expect((out.cause as Error).message).toBe('inner <redacted>')
+  })
 })
