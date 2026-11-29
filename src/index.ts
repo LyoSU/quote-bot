@@ -14,6 +14,7 @@ import { contextMiddleware } from './middlewares/context'
 import { i18nMiddleware } from './i18n'
 import { features } from './features'
 import { statsService } from './services/stats/stats-service'
+import { drainPendingPersists } from './features/quote/persist'
 
 /**
  * Composition root. The only file allowed to wire concrete pieces together;
@@ -72,6 +73,13 @@ async function main(): Promise<void> {
     'health-server',
     () => new Promise<void>((resolve) => health.close(() => resolve())),
   )
+
+  // Registered last → closed first (LIFO), right after polling drains and
+  // before the database goes away.
+  onShutdown('quote-archive-writes', async () => {
+    const n = await drainPendingPersists()
+    if (n > 0) logger.info({ pending: n }, 'Waited for quote archive writes')
+  })
 
   installSignalHandlers(runner)
   logger.info('quote-bot is up and polling')

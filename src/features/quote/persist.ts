@@ -102,7 +102,38 @@ async function mintGlobalId(): Promise<number | undefined> {
  * member dedup — stays off the response latency. Atomic create; no full-doc
  * save races.
  */
-export async function persistQuote(params: PersistQuoteParams): Promise<void> {
+export function persistQuote(params: PersistQuoteParams): Promise<void> {
+  const p = writeQuote(params)
+  pending.add(p)
+  const done = (): void => {
+    pending.delete(p)
+  }
+  p.then(done, done)
+  return p
+}
+
+/** Writes still running — the sticker (and its buttons) is already out. */
+const pending = new Set<Promise<void>>()
+
+/**
+ * Shutdown hook: waits (bounded) for in-flight archive writes, so a deploy
+ * doesn't leave just-sent quotes with rating buttons that point nowhere.
+ */
+export async function drainPendingPersists(timeoutMs = 5_000): Promise<number> {
+  if (pending.size === 0) return 0
+  const left = pending.size
+  let timer: NodeJS.Timeout | undefined
+  await Promise.race([
+    Promise.allSettled([...pending]),
+    new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, timeoutMs)
+    }),
+  ])
+  clearTimeout(timer)
+  return left
+}
+
+async function writeQuote(params: PersistQuoteParams): Promise<void> {
   try {
     const doc: QuoteDocInput = {
       file_id: params.fileId,

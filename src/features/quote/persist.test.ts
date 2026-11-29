@@ -7,7 +7,7 @@ vi.mock('../../db/models', () => ({
 }))
 vi.mock('../../db/member-tracker', () => ({ trackMember: vi.fn() }))
 
-import { membershipIds, persistQuote } from './persist'
+import { drainPendingPersists, membershipIds, persistQuote, type PersistQuoteParams } from './persist'
 import { Quote } from '../../db/models'
 import { trackMember } from '../../db/member-tracker'
 import type { QuoteMessage } from '../../services/quote-api/types'
@@ -68,5 +68,36 @@ describe('persistQuote archive payload', () => {
     expect(doc.payload.messages[0]!.from!.username).toBeUndefined()
     expect(messages[0]!.from!.id).toBe(5) // the caller's messages aren't mutated
     expect(trackMember).toHaveBeenCalledWith(expect.anything(), 5)
+  })
+})
+
+describe('drainPendingPersists', () => {
+  const params = {
+    fileId: 'f',
+    fileUniqueId: 'u',
+    localId: null,
+    payload: { version: 1 as const, messages: [], backgroundColor: '', emojiBrand: '', scale: 2, width: 512, height: 768, type: 'quote' as const, format: 'webp' as const },
+    ctxMessage: { chat: { id: -100 } },
+    privacy: false,
+    rateEnabled: false,
+    storeText: false,
+  } satisfies PersistQuoteParams as PersistQuoteParams
+
+  it('waits for an archive write still in flight', async () => {
+    let release: (() => void) | undefined
+    vi.mocked(Quote.create).mockImplementationOnce(() => new Promise((r) => (release = () => r({} as never))) as never)
+    let written = false
+    void persistQuote(params).then(() => (written = true))
+    const drained = drainPendingPersists(1_000)
+    await vi.waitFor(() => expect(release).toBeDefined())
+    release!()
+    await expect(drained).resolves.toBe(1)
+    expect(written).toBe(true)
+  })
+
+  it('gives up after the timeout instead of blocking shutdown', async () => {
+    vi.mocked(Quote.create).mockImplementationOnce(() => new Promise(() => {}) as never)
+    void persistQuote(params)
+    await expect(drainPendingPersists(20)).resolves.toBe(1)
   })
 })
