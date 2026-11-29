@@ -583,7 +583,7 @@ qarchive-usage =
     <code>/qarchive on</code> أو <code>/qarchive off</code>
 qforget-usage = حدّد رقم الاقتباس: <code>/qforget 142</code>
 qforget-not_found = الاقتباس رقم #{ $local } غير موجود في هذه المجموعة.
-qforget-not_author = يمكن لمؤلف الاقتباس فقط نسيانه.
+qforget-not_author = يمكن نسيان الاقتباس فقط بواسطة مؤلفه أو من أنشأه أو مشرف المجموعة.
 qforget-forgotten = ✅ تم نسيان الاقتباس رقم #{ $local }. يبقى الملصق والأصوات، لكن يُزال النص والمؤلف من الأرشيف.
 qforget-already_forgotten = الاقتباس رقم #{ $local } كان منسياً بالفعل.
 qforget-not_yet_archived = الاقتباس رقم #{ $local } ليس له نص (أُنشئ قبل وجود الأرشيف).

@@ -569,7 +569,7 @@ qarchive-usage =
     <code>/qarchive on</code> oppure <code>/qarchive off</code>
 qforget-usage = Specifica il numero della citazione: <code>/qforget 142</code>
 qforget-not_found = Citazione #{ $local } non trovata in questo gruppo.
-qforget-not_author = Solo l'autore della citazione può dimenticarla.
+qforget-not_author = Solo l'autore della citazione, chi l'ha creata o un admin del gruppo può dimenticarla.
 qforget-forgotten = ✅ Citazione #{ $local } dimenticata. Lo sticker e i voti rimangono, ma testo e autore vengono rimossi dall'archivio.
 qforget-already_forgotten = La citazione #{ $local } era già stata dimenticata.
 qforget-not_yet_archived = La citazione #{ $local } non ha testo (creata prima dell'archivio).

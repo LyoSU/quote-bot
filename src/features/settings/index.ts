@@ -145,8 +145,8 @@ settingsFeature.command('qforget', onlyGroup, async (ctx) => {
   const local = parseInt(match[1]!, 10)
 
   const quote = await Quote.findOne({ group: ctx.group._id, local_id: local })
-    .select('payload authors forgottenAt')
-    .lean<{ payload?: unknown; forgottenAt?: Date; authors?: { telegram_id?: number }[]; _id: import('mongoose').Types.ObjectId }>()
+    .select('payload authors forgottenAt user')
+    .lean<{ payload?: unknown; forgottenAt?: Date; authors?: { telegram_id?: number }[]; user?: unknown; _id: import('mongoose').Types.ObjectId }>()
 
   if (!quote) {
     await replyHtml(ctx, ctx.t('qforget-not_found', { local }))
@@ -161,9 +161,17 @@ settingsFeature.command('qforget', onlyGroup, async (ctx) => {
     return
   }
 
+  // The author — or, since a /privacy author isn't recorded (and so can't be
+  // matched), whoever made the quote or a group admin, who can ask for them.
   const requesterId = ctx.from?.id
   const isAuthor = quote.authors?.some((a) => a.telegram_id === requesterId)
-  if (!isAuthor) {
+  const isQuoter = ctx.user !== undefined && quote.user !== undefined && String(quote.user) === String(ctx.user._id)
+  const isAdmin = async (): Promise<boolean> => {
+    if (requesterId === undefined) return false
+    const member = await ctx.getChatMember(requesterId).catch(() => null)
+    return member?.status === 'creator' || member?.status === 'administrator'
+  }
+  if (!isAuthor && !isQuoter && !(await isAdmin())) {
     await replyHtml(ctx, ctx.t('qforget-not_author'))
     return
   }

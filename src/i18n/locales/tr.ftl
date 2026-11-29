@@ -550,7 +550,7 @@ qarchive-usage =
     <code>/qarchive on</code> veya <code>/qarchive off</code>
 qforget-usage = Alıntı numarasını belirtin: <code>/qforget 142</code>
 qforget-not_found = #{ $local } numaralı alıntı bu grupta bulunamadı.
-qforget-not_author = Bir alıntıyı yalnızca yazarı unutturabilir.
+qforget-not_author = Alıntıyı yalnızca yazarı, onu oluşturan kişi veya grup yöneticisi unutturabilir.
 qforget-forgotten = ✅ #{ $local } numaralı alıntı unutuldu. Sticker ve oylar kalır, ancak metin ve yazar arşivden kaldırılır.
 qforget-already_forgotten = #{ $local } numaralı alıntı zaten unutulmuştu.
 qforget-not_yet_archived = #{ $local } numaralı alıntının metni yok (arşivden önce oluşturulmuş).

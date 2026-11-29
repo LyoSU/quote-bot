@@ -581,7 +581,7 @@ qarchive-usage =
     <code>/qarchive on</code> oder <code>/qarchive off</code>
 qforget-usage = Gib die Zitatnummer an: <code>/qforget 142</code>
 qforget-not_found = Zitat #{ $local } wurde in dieser Gruppe nicht gefunden.
-qforget-not_author = Nur der Autor des Zitats kann es vergessen.
+qforget-not_author = Nur der Autor des Zitats, wer es erstellt hat, oder ein Gruppenadmin kann es vergessen.
 qforget-forgotten = ✅ Zitat #{ $local } vergessen. Sticker und Stimmen bleiben erhalten, aber Text und Autor werden aus dem Archiv entfernt.
 qforget-already_forgotten = Zitat #{ $local } wurde bereits vergessen.
 qforget-not_yet_archived = Zitat #{ $local } hat keinen Text (vor dem Archiv erstellt).

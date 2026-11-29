@@ -549,7 +549,7 @@ qarchive-usage =
     <code>/qarchive on</code> və ya <code>/qarchive off</code>
 qforget-usage = Sitat nömrəsini göstərin: <code>/qforget 142</code>
 qforget-not_found = #{ $local } nömrəli sitat bu qrupda tapılmadı.
-qforget-not_author = Sitatı yalnız müəllifi unuda bilər.
+qforget-not_author = Sitatı yalnız müəllifi, onu yaradan və ya qrup admini unuda bilər.
 qforget-forgotten = ✅ #{ $local } nömrəli sitat unuduldu. Stiker və səslər qalır, lakin mətn və müəllif arxivdən silinir.
 qforget-already_forgotten = #{ $local } nömrəli sitat artıq unudulmuşdu.
 qforget-not_yet_archived = #{ $local } nömrəli sitatın mətni yoxdur (arxivdən əvvəl yaradılıb).

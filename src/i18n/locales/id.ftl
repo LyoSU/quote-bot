@@ -549,7 +549,7 @@ qarchive-usage =
     <code>/qarchive on</code> atau <code>/qarchive off</code>
 qforget-usage = Tentukan nomor kutipan: <code>/qforget 142</code>
 qforget-not_found = Kutipan #{ $local } tidak ditemukan di grup ini.
-qforget-not_author = Hanya penulis kutipan yang dapat melupakannya.
+qforget-not_author = Hanya penulis kutipan, pembuatnya, atau admin grup yang dapat melupakannya.
 qforget-forgotten = ✅ Kutipan #{ $local } dilupakan. Stiker dan suara tetap ada, tetapi teks dan penulis dihapus dari arsip.
 qforget-already_forgotten = Kutipan #{ $local } sudah dilupakan.
 qforget-not_yet_archived = Kutipan #{ $local } tidak memiliki teks (dibuat sebelum arsip ada).

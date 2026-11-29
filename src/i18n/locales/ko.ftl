@@ -549,7 +549,7 @@ qarchive-usage =
     <code>/qarchive on</code> 또는 <code>/qarchive off</code>
 qforget-usage = 인용구 번호를 지정하세요: <code>/qforget 142</code>
 qforget-not_found = 인용구 #{ $local } 을(를) 이 그룹에서 찾을 수 없습니다.
-qforget-not_author = 인용구 작성자만 잊을 수 있습니다.
+qforget-not_author = 인용구 작성자, 만든 사람 또는 그룹 관리자만 잊을 수 있습니다.
 qforget-forgotten = ✅ 인용구 #{ $local } 을(를) 잊었습니다. 스티커와 투표는 남지만 텍스트와 작성자는 아카이브에서 제거됩니다.
 qforget-already_forgotten = 인용구 #{ $local } 은(는) 이미 잊혀졌습니다.
 qforget-not_yet_archived = 인용구 #{ $local } 에는 텍스트가 없습니다(아카이브 이전에 생성됨).

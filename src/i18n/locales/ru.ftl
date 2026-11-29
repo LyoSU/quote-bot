@@ -577,7 +577,7 @@ qarchive-usage =
     <code>/qarchive on</code> или <code>/qarchive off</code>
 qforget-usage = Укажи номер цитаты: <code>/qforget 142</code>
 qforget-not_found = Цитата #{ $local } не найдена в этой группе.
-qforget-not_author = Забыть цитату может только её автор.
+qforget-not_author = Забыть цитату может её автор, тот, кто её сделал, или админ группы.
 qforget-forgotten = ✅ Цитата #{ $local } забыта. Стикер и голоса остаются, но текст и автор удалены из архива.
 qforget-already_forgotten = Цитата #{ $local } уже была забыта.
 qforget-not_yet_archived = У цитаты #{ $local } нет текста (создана до архива).

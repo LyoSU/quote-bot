@@ -549,7 +549,7 @@ qarchive-usage =
     <code>/qarchive on</code> または <code>/qarchive off</code>
 qforget-usage = 引用番号を指定してください: <code>/qforget 142</code>
 qforget-not_found = 引用 #{ $local } はこのグループで見つかりませんでした。
-qforget-not_author = 引用の作成者のみが忘れさせることができます。
+qforget-not_author = 引用を忘れさせられるのは、作者、作成した人、またはグループ管理者だけです。
 qforget-forgotten = ✅ 引用 #{ $local } を忘れました。ステッカーと投票は残りますが、テキストと作成者はアーカイブから削除されます。
 qforget-already_forgotten = 引用 #{ $local } はすでに忘れられています。
 qforget-not_yet_archived = 引用 #{ $local } にはテキストがありません（アーカイブ導入前に作成されました）。

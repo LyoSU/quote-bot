@@ -567,7 +567,7 @@ qarchive-usage =
     <code>/qarchive on</code> of <code>/qarchive off</code>
 qforget-usage = Geef het citaatnummer op: <code>/qforget 142</code>
 qforget-not_found = Citaat #{ $local } niet gevonden in deze groep.
-qforget-not_author = Alleen de auteur van het citaat kan het vergeten.
+qforget-not_author = Alleen de auteur van het citaat, wie het maakte of een groepsbeheerder kan het vergeten.
 qforget-forgotten = ✅ Citaat #{ $local } vergeten. De sticker en stemmen blijven, maar tekst en auteur worden uit het archief verwijderd.
 qforget-already_forgotten = Citaat #{ $local } was al vergeten.
 qforget-not_yet_archived = Citaat #{ $local } heeft geen tekst (aangemaakt vóór het archief).

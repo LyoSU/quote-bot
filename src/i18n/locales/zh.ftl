@@ -549,7 +549,7 @@ qarchive-usage =
     <code>/qarchive on</code> 或 <code>/qarchive off</code>
 qforget-usage = 请指定引用编号：<code>/qforget 142</code>
 qforget-not_found = 在此群组中未找到引用 #{ $local }。
-qforget-not_author = 只有引用作者才能将其遗忘。
+qforget-not_author = 只有引用的作者、创建者或群组管理员才能将其遗忘。
 qforget-forgotten = ✅ 引用 #{ $local } 已遗忘。贴纸和投票保留，但文本和作者已从存档中移除。
 qforget-already_forgotten = 引用 #{ $local } 此前已被遗忘。
 qforget-not_yet_archived = 引用 #{ $local } 没有文本（创建于存档之前）。

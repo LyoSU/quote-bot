@@ -549,7 +549,7 @@ qarchive-usage =
     <code>/qarchive on</code> yoki <code>/qarchive off</code>
 qforget-usage = Iqtibos raqamini ko'rsating: <code>/qforget 142</code>
 qforget-not_found = #{ $local } raqamli iqtibos bu guruhda topilmadi.
-qforget-not_author = Iqtibosni faqat uning muallifi unuta oladi.
+qforget-not_author = Iqtibosni faqat muallifi, uni yaratgan kishi yoki guruh admini unuta oladi.
 qforget-forgotten = ✅ #{ $local } raqamli iqtibos unutildi. Stiker va ovozlar qoladi, lekin matn va muallif arxivdan olib tashlanadi.
 qforget-already_forgotten = #{ $local } raqamli iqtibos allaqachon unutilgan edi.
 qforget-not_yet_archived = #{ $local } raqamli iqtibosda matn yo'q (arxivdan oldin yaratilgan).

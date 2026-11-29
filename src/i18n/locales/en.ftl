@@ -583,7 +583,7 @@ qarchive-usage =
     <code>/qarchive on</code> or <code>/qarchive off</code>
 qforget-usage = Specify the quote number: <code>/qforget 142</code>
 qforget-not_found = Quote #{ $local } not found in this group.
-qforget-not_author = Only the quote author can forget it.
+qforget-not_author = Only the quote's author, whoever made it, or a group admin can forget it.
 qforget-forgotten = ✅ Quote #{ $local } forgotten. Sticker and votes remain, but text and author are removed from the archive.
 qforget-already_forgotten = Quote #{ $local } was already forgotten.
 qforget-not_yet_archived = Quote #{ $local } has no text (created before the archive).
