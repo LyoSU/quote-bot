@@ -178,6 +178,7 @@ quote-errors-api_down =
 
     If the issue persists, check @LyBlog for updates.
 quote-errors-rate_limit = ⏳ Too many requests! Please wait { $seconds } seconds before creating another quote.
+quote-errors-protected_content = 🔒 This message is protected from copying, so it can't be quoted here.
 quote-errors-file_too_large = 📸 The media file is too large (max 5MB). Try using a smaller image or video.
 quote-errors-invalid_format =
     ❌ Unsupported file format. I support:

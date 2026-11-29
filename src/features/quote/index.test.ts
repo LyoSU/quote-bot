@@ -307,3 +307,36 @@ describe('handleQuote PM album rate limiting', () => {
     }
   })
 })
+
+describe('renderQuote with protected content', () => {
+  const protectedSources = [{ message_id: 1, has_protected_content: true } as unknown as RawMessage]
+
+  it('keeps the sticker protected and out of the archive', async () => {
+    const { ctx, replyWithSticker } = groupCtx()
+    vi.mocked(generateQuote).mockResolvedValue({ image: Buffer.from('webp'), quoteType: 'quote' } as never)
+    vi.mocked(incrementQuoteCounter).mockClear()
+    vi.mocked(persistQuote).mockClear()
+
+    await renderQuote(ctx, protectedSources, parseQuoteArgs('rate'), { isGuest: false, replyToId: 1 })
+
+    expect(replyWithSticker).toHaveBeenCalledTimes(1)
+    const opts = replyWithSticker.mock.calls[0]![1]
+    expect(opts.protect_content).toBe(true)
+    expect(opts.reply_markup).toBeUndefined() // no rating, no deep link to an unarchived quote
+    expect(incrementQuoteCounter).not.toHaveBeenCalled()
+    expect(persistQuote).not.toHaveBeenCalled()
+  })
+
+  it('declines in guest mode, where the protection cannot be kept', async () => {
+    const { ctx } = groupCtx()
+    const answerGuestQuery = vi.fn(async () => true)
+    Object.assign(ctx, { group: undefined, chat: undefined, guestMessage: { message_id: 3, chat: { id: 5 } }, answerGuestQuery })
+    vi.mocked(generateQuote).mockClear()
+
+    await renderQuote(ctx, protectedSources, parseQuoteArgs(''), { isGuest: true })
+
+    expect(generateQuote).not.toHaveBeenCalled()
+    expect(answerGuestQuery).toHaveBeenCalledTimes(1)
+    expect(JSON.stringify(answerGuestQuery.mock.calls[0])).toContain('quote-errors-protected_content')
+  })
+})
