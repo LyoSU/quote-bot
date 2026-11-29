@@ -4,6 +4,7 @@ import { Group, type GroupDoc } from '../models/group'
 import { logger } from '../../core/logger'
 import { LruCache } from '../../core/lru'
 import { contextCacheTotal } from '../../core/metrics'
+import { setOrUnset } from './set-or-unset'
 
 const log = logger.child({ module: 'group-repo' })
 
@@ -34,11 +35,11 @@ export async function getOrCreateGroup(chat: GroupChat): Promise<GroupDoc> {
   const group = (await Group.findOneAndUpdate(
     { group_id: chat.id },
     {
-      $set: {
+      ...setOrUnset({
         title: chat.title,
         username: 'username' in chat ? chat.username : undefined,
         updatedAt: new Date(),
-      },
+      }),
       $setOnInsert: { group_id: chat.id },
     },
     { upsert: true, new: true, setDefaultsOnInsert: true },
@@ -89,7 +90,7 @@ async function syncGroupProfile(group: GroupDoc, chat: GroupChat): Promise<void>
   try {
     await Group.updateOne(
       { _id: group._id },
-      { $set: { title: chat.title, username, updatedAt: new Date() } },
+      setOrUnset({ title: chat.title, username, updatedAt: new Date() }),
     )
     group.title = chat.title
     group.username = username

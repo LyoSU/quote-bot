@@ -4,6 +4,7 @@ import { User, type UserDoc } from '../models/user'
 import { logger } from '../../core/logger'
 import { LruCache } from '../../core/lru'
 import { contextCacheTotal } from '../../core/metrics'
+import { setOrUnset } from './set-or-unset'
 
 const log = logger.child({ module: 'user-repo' })
 
@@ -100,14 +101,12 @@ export async function syncUserProfile(user: UserDoc, from: TelegramUser): Promis
   try {
     await User.updateOne(
       { _id: user._id },
-      {
-        $set: {
-          first_name: from.first_name,
-          last_name: from.last_name,
-          full_name: fullName,
-          username: from.username,
-        },
-      },
+      setOrUnset({
+        first_name: from.first_name,
+        last_name: from.last_name,
+        full_name: fullName,
+        username: from.username,
+      }),
     )
     user.first_name = from.first_name
     user.last_name = from.last_name ?? undefined

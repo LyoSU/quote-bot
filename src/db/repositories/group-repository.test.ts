@@ -97,6 +97,22 @@ describe('group repository cache', () => {
 
     expect(findOneAndUpdate).toHaveBeenCalledTimes(2)
   })
+
+  it('$unsets the username of a group that went private, on both lookup paths', async () => {
+    const repo = await loadRepo()
+    findOneAndUpdate.mockReturnValue(lean({ ...makeDoc(), username: 'lair' }))
+    updateOne.mockResolvedValue({})
+
+    await repo.getOrCreateGroup(chat) // cache miss: upsert
+    const upsert = findOneAndUpdate.mock.calls[0]?.[1] as { $set: object; $unset?: object }
+    expect(upsert.$unset).toEqual({ username: 1 })
+    expect(Object.values(upsert.$set)).not.toContain(undefined)
+
+    await repo.getOrCreateGroup(chat) // cache hit: sync the stale cached username away
+    await tick()
+    const sync = updateOne.mock.calls[0]?.[1] as { $set: object; $unset?: object }
+    expect(sync.$unset).toEqual({ username: 1 })
+  })
 })
 
 describe('migrateGroupChatId (group → supergroup upgrade)', () => {

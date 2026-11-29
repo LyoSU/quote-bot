@@ -165,4 +165,18 @@ describe('user lookup cache', () => {
     expect(renamed.first_name).toBe('Anna')
     expect(renamed.full_name).toBe('Anna')
   })
+
+  it('$unsets a removed username/last_name instead of $set-ing undefined (Mongoose drops it)', async () => {
+    const repo = await loadRepo()
+    findOne.mockReturnValue(lean({ ...makeDoc(), last_name: 'Lee', full_name: 'Ann Lee' }))
+    updateOne.mockResolvedValue({})
+
+    const user = await repo.getOrCreateUser({ id: 42, is_bot: false, first_name: 'Ann' }, false)
+    await tick()
+
+    const update = updateOne.mock.calls[0]?.[1] as { $set: object; $unset?: object }
+    expect(update.$unset).toEqual({ last_name: 1, username: 1 })
+    expect(Object.values(update.$set)).not.toContain(undefined)
+    expect(user.username).toBeUndefined()
+  })
 })
