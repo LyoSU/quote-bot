@@ -267,7 +267,6 @@ quote-image_to_quote-errors-api_error = ❌ Помилка розпізнава�
 quote-image_to_quote-errors-rate_limit = ⏳ Занадто багато запитів! Зачекайте { $seconds } секунд перед наступною спробою.
 sticker-save-suc = Успішно додано у <a href="{ $link }">пак наліпок вашої групи</a> ✨
 sticker-save-error-animated = Вибачте, я поки що не можу зберігати анімовані стікери 😅
-sticker-save-error-protected = 🔒 Це повідомлення захищене від копіювання, тому в пак його не додати.
 sticker-save-error-need_creator = <b>Майже готово!</b> { $creator } спочатку повинен надіслати мені повідомлення, щоб зберегти наліпки
 sticker-save-error-telegram = <b>Ой!</b> Щось пішло не так
 sticker-delete-suc = Видалено з вашого <a href="{ $link }">паку наліпок групи</a> 🗑
