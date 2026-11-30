@@ -22,8 +22,6 @@ export interface RawMessage extends QuoteSource {
   message_id?: number
   /** Channel post auto-forwarded into its linked discussion group (not a user forward). */
   is_automatic_forward?: boolean
-  /** Saving/forwarding restricted (see protected.ts). */
-  has_protected_content?: boolean
   from?: RawSender
   sender_chat?: ChatLike & { title?: string }
   forward_from?: RawSender

@@ -16,7 +16,6 @@ import type { BotApiQuote } from './rich'
 import { pmBatcher } from './pm-batch'
 import { checkQuoteRate } from './rate-limit'
 import { persistQuote, type QuotePayload } from './persist'
-import { hasProtectedContent } from './protected'
 import {
   resolveBackgroundColor,
   resolveDelivery,
@@ -219,13 +218,6 @@ async function renderQuote(
 ): Promise<void> {
   const { isGuest, replyToId } = opts
   const trigger = opts.trigger
-  // Protected content stays protected: delivered with protect_content and never
-  // archived. Guest mode can't protect its answer, so it declines instead.
-  const isProtected = hasProtectedContent(sources)
-  if (isProtected && isGuest) {
-    await replyHtml(ctx, ctx.t('quote-errors-protected_content'))
-    return
-  }
   // A change made in the Mini App must show up on the very next quote, not
   // after the context cache expires.
   const fresh = await refreshSettings(ctx)
@@ -360,7 +352,7 @@ async function renderQuote(
   // Allocated optimistically for a sticker request; if the renderer falls back
   // to a plain PNG (see resolveDelivery) the id is simply left unused.
   const localIdPromise: Promise<number | null> =
-    group && spec.delivery === 'sticker' && !isProtected ? incrementQuoteCounter(group._id).catch(() => null) : Promise.resolve(null)
+    group && spec.delivery === 'sticker' ? incrementQuoteCounter(group._id).catch(() => null) : Promise.resolve(null)
 
   let image: Buffer
   let renderedType: string
@@ -396,17 +388,15 @@ async function renderQuote(
   // whole rate/deep-link path on this stops non-sticker quotes from getting
   // dead 👍/👎 buttons and a deep link to a local id that's never persisted.
   const isStickerDelivery = delivery === 'sticker'
-  // A protected quote is never archived, so it gets no rating or deep link either.
-  const isArchivable = isStickerDelivery && !isProtected
 
   // ---- Build the reply markup ----
   const presetId = isGuest ? new Types.ObjectId() : undefined
-  const rateEnabled = Boolean(group && isArchivable && ((group.settings?.rate ?? true) || flag.rate))
+  const rateEnabled = Boolean(group && isStickerDelivery && ((group.settings?.rate ?? true) || flag.rate))
 
   // Guest mode ends up with no buttons: no group → no rating and no deep link.
   // Groups can hide the "open in app" button (settings → group).
   const deepLinkUrl =
-    group && (group.settings?.appButton ?? true) && isArchivable && localId != null && ctx.me?.username
+    group && (group.settings?.appButton ?? true) && isStickerDelivery && localId != null && ctx.me?.username
       ? deepLink.forQuote(ctx.me.username, group._id.toString(), localId)
       : null
   const replyMarkup = buildQuoteReplyMarkup({
@@ -427,7 +417,6 @@ async function renderQuote(
       replyMarkup,
       presetId: presetId?.toString(),
       businessConnectionId: ctx.businessMessage?.business_connection_id,
-      protectContent: isProtected,
     })
   } catch (err) {
     await handleQuoteError(ctx, err, replyToId)
@@ -435,7 +424,7 @@ async function renderQuote(
   }
 
   // ---- Persist (off the hot path) — only sticker quotes carry a file id ----
-  if (isArchivable && sendResult.sent && sendResult.fileId && sendResult.fileUniqueId && renderedType === 'quote') {
+  if (isStickerDelivery && sendResult.sent && sendResult.fileId && sendResult.fileUniqueId && renderedType === 'quote') {
     const payload: QuotePayload = {
       version: 1,
       messages: assembled.messages,

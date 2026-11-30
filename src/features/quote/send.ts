@@ -20,22 +20,18 @@ export interface SendQuoteParams {
   presetId?: string
   /** Business connection id when the quote originates from a business message. */
   businessConnectionId?: string
-  /** The quote draws on protected content: the sent message must not be forwardable/savable either. */
-  protectContent?: boolean
 }
 
 function replyOptions(params: SendQuoteParams): {
   reply_parameters?: { message_id: number; allow_sending_without_reply: true }
   reply_markup?: InlineKeyboard
   business_connection_id?: string
-  protect_content?: true
 } {
   return {
     ...(params.replyToMessageId
       ? { reply_parameters: { message_id: params.replyToMessageId, allow_sending_without_reply: true as const } }
       : {}),
     ...(params.businessConnectionId ? { business_connection_id: params.businessConnectionId } : {}),
-    ...(params.protectContent ? { protect_content: true as const } : {}),
     ...params.replyMarkup,
   }
 }

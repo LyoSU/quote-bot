@@ -20,8 +20,6 @@ import { applySpecialTypes } from './special-types'
  */
 export interface ReplySource extends SpecialSource, RichSource {
   message_id?: number
-  /** Saving/forwarding restricted (see protected.ts). */
-  has_protected_content?: boolean
   date?: number
   text?: string
   caption?: string
