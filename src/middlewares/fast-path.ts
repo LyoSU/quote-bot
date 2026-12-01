@@ -114,8 +114,10 @@ export async function fastPath(ctx: BotContext, next: NextFunction): Promise<voi
     return next()
   }
 
-  // Group noise — but occasionally a lively moment worth an auto-quote.
-  if (msg && inGroup && ctx.chat && considerGab(ctx.chat.id)) {
+  // Group noise — but occasionally a lively moment worth an auto-quote. Only a
+  // fresh message counts: an edit repeats a message that was already counted and
+  // carries no `ctx.message`, so the quote would be sent without a reply target.
+  if (ctx.message && inGroup && ctx.chat && considerGab(ctx.chat.id)) {
     ctx.gabTrigger = true
     updatesTotal.inc({ relevant: 'gab' })
     return next()
