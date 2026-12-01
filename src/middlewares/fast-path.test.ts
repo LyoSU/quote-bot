@@ -1,5 +1,9 @@
-import { describe, it, expect } from 'vitest'
-import { isRelevantUpdate } from './fast-path'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+
+vi.mock('../services/gab', () => ({ considerGab: vi.fn(() => false), recordActivity: vi.fn() }))
+
+import { fastPath, isRelevantUpdate } from './fast-path'
+import { considerGab } from '../services/gab'
 import type { BotContext } from '../core/types'
 
 const ME = { id: 42, username: 'quotlybot' }
@@ -93,5 +97,42 @@ describe('isRelevantUpdate', () => {
 
   it('ignores updates with no message we care about', () => {
     expect(isRelevantUpdate(ctx({ chat: { type: 'channel' } }))).toBe(false)
+  })
+})
+
+describe('fastPath auto-gab trigger', () => {
+  const next = vi.fn(async () => {})
+  const gabCtx = (partial: Record<string, unknown>): BotContext =>
+    ({
+      me: ME,
+      chat: { id: -100, type: 'supergroup' },
+      from: { id: 7, is_bot: false },
+      logger: { debug: vi.fn() },
+      ...partial,
+    }) as unknown as BotContext
+
+  beforeEach(() => vi.clearAllMocks())
+
+  it('promotes a fresh human group message when the chat is lively', async () => {
+    vi.mocked(considerGab).mockReturnValueOnce(true)
+    const c = gabCtx({ message: { message_id: 1, text: 'lol' } })
+    await fastPath(c, next)
+    expect(considerGab).toHaveBeenCalledWith(-100)
+    expect(c.gabTrigger).toBe(true)
+  })
+
+  it('never lets an edited message trigger an auto-quote', async () => {
+    const c = gabCtx({ editedMessage: { message_id: 1, text: 'lol' } })
+    await fastPath(c, next)
+    expect(considerGab).not.toHaveBeenCalled()
+    expect(c.gabTrigger).toBeUndefined()
+  })
+
+  it('keeps firing on a fresh message from another bot (unchanged)', async () => {
+    vi.mocked(considerGab).mockReturnValueOnce(true)
+    const c = gabCtx({ message: { message_id: 1, text: 'answer' }, from: { id: 99, is_bot: true } })
+    await fastPath(c, next)
+    expect(considerGab).toHaveBeenCalledWith(-100)
+    expect(c.gabTrigger).toBe(true)
   })
 })

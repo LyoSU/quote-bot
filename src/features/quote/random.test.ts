@@ -118,3 +118,45 @@ describe('auto-gab delivery', () => {
     expect(Group.updateOne).not.toHaveBeenCalled()
   })
 })
+
+describe('auto-gab reply target', () => {
+  const pickable = { _id: new Types.ObjectId(), file_id: 'sticker-file' }
+
+  /** `find().sort().skip().limit().lean()`, answering `docs`. */
+  const pickChain = (docs: unknown[]) => {
+    const chain = { sort: vi.fn(), skip: vi.fn(), limit: vi.fn(), lean: vi.fn(async () => docs) }
+    chain.sort.mockReturnValue(chain)
+    chain.skip.mockReturnValue(chain)
+    chain.limit.mockReturnValue(chain)
+    return chain
+  }
+
+  /** One auto-gab run over the message that triggered it. */
+  async function runGab(message: { message_id: number }) {
+    vi.mocked(Quote.countDocuments).mockResolvedValueOnce(1 as never)
+    vi.mocked(Quote.find).mockReturnValueOnce(pickChain([pickable]) as never)
+    const replyWithSticker = vi.fn(async (_fileId: string, _other: Record<string, unknown>) => ({ message_id: 1 }))
+    const gabCtx = {
+      me: { username: 'bot' },
+      group: { _id: group, settings: {} },
+      chat: { id: -100, type: 'supergroup' },
+      from: { id: 7, is_bot: false },
+      update: { update_id: 1, message },
+      gabTrigger: true,
+      t: (k: string) => k,
+      replyWithSticker,
+      message,
+    } as unknown as BotContext
+    const composer = new Composer<BotContext>()
+    registerRandom(composer)
+    await composer.middleware()(gabCtx, async () => {})
+    return replyWithSticker
+  }
+
+  beforeEach(() => vi.clearAllMocks())
+
+  it('replies to the message that triggered it', async () => {
+    const send = await runGab({ message_id: 77 })
+    expect(send.mock.calls[0]![1].reply_parameters).toEqual({ message_id: 77, allow_sending_without_reply: true })
+  })
+})
