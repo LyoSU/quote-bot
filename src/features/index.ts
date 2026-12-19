@@ -7,6 +7,7 @@ import { quoteSettingsMenu } from './settings/menu'
 import { paymentsFeature } from './payments'
 import { inlineFeature } from './inline'
 import { fstikFeature } from './fstik'
+import { wrappedFeature } from './wrapped'
 import { quoteFeature } from './quote'
 
 /**
@@ -14,7 +15,7 @@ import { quoteFeature } from './quote'
  * after the context middleware.
  *
  * Order matters: specific commands and callbacks (shell, settings, payments,
- * inline, fstik) are matched before the quote feature, whose private-chat
+ * inline, fstik, wrapped) are matched before the quote feature, whose private-chat
  * catch-all turns any non-command message into a quote.
  */
 export const features = new Composer<BotContext>()
@@ -26,4 +27,5 @@ features.use(quoteSettingsMenu)
 features.use(paymentsFeature)
 features.use(inlineFeature)
 features.use(fstikFeature)
+features.use(wrappedFeature)
 features.use(quoteFeature)

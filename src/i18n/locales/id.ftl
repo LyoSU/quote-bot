@@ -621,3 +621,10 @@ cmd-start = Mulai bot
 cmd-app = Buka aplikasi
 cmd-help = Cara kerjanya
 cmd-donate = Dukung bot
+wrapped-building = 🖼 Kami sedang memajang lukisan di museum obrolan ini. Perlu waktu hingga satu menit…
+wrapped-caption =
+    <b>Museum obrolan ini, { $year }</b>
+    Di ruang-ruangnya terpajang kutipan kalian sepanjang tahun. Silakan masuk.
+wrapped-open = 🚪 Masuk ke museum
+wrapped-too_little = Tahun ini obrolan ini punya terlalu sedikit kutipan untuk mengisi museum. Balas pesan dengan /q untuk membuat lebih banyak.
+wrapped-later = Museum belum bisa disusun sekarang. Coba lagi beberapa menit lagi.

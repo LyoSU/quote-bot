@@ -621,3 +621,10 @@ cmd-start = Botu başlat
 cmd-app = Tətbiqi aç
 cmd-help = Necə işləyir
 cmd-donate = Botu dəstəklə
+wrapped-building = 🖼 Söhbətin muzeyində rəsmləri asırıq. Bu, bir dəqiqəyə qədər çəkir…
+wrapped-caption =
+    <b>Bu söhbətin muzeyi, { $year }</b>
+    Zallarda ilin sitatlarınız asılıb. Buyurun.
+wrapped-open = 🚪 Muzeyə daxil ol
+wrapped-too_little = Bu il söhbətdə muzeyi doldurmaq üçün sitat azdır. Daha çox olsun deyə mesaja /q ilə cavab verin.
+wrapped-later = Muzeyi indi qurmaq mümkün deyil. Bir neçə dəqiqədən sonra yenidən cəhd edin.

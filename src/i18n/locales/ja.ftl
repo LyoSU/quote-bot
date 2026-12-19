@@ -621,3 +621,10 @@ cmd-start = ボットを開始
 cmd-app = アプリを開く
 cmd-help = 使い方
 cmd-donate = ボットを支援
+wrapped-building = 🖼 このチャットの美術館に絵を掛けています。最大で1分ほどかかります…
+wrapped-caption =
+    <b>このチャットの美術館 { $year }</b>
+    展示室には今年の引用が並んでいます。どうぞお入りください。
+wrapped-open = 🚪 美術館に入る
+wrapped-too_little = 今年のこのチャットは、美術館を開くには引用が足りません。メッセージに /q で返信して増やしましょう。
+wrapped-later = いまは美術館を用意できません。数分後にもう一度お試しください。

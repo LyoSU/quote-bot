@@ -48,9 +48,14 @@ export function forGame(botUsername: string, groupObjectId: string): string {
   return withId(botUsername, 'game', groupObjectId)
 }
 
+/** The group's museum of the year. */
+export function forWrapped(botUsername: string, groupObjectId: string): string {
+  return withId(botUsername, 'wrapped', groupObjectId)
+}
+
 /** Settings preview: a group's, or the personal ones when no group is given. */
 export function forSettings(botUsername: string, groupObjectId?: string): string {
   return withId(botUsername, 'settings', groupObjectId)
 }
 
-export const deepLink = { forRoot, forGroup, forQuote, forTop, forGame, forSettings }
+export const deepLink = { forRoot, forGroup, forQuote, forTop, forGame, forWrapped, forSettings }

@@ -621,3 +621,10 @@ cmd-start = Botni ishga tushirish
 cmd-app = Ilovani ochish
 cmd-help = Qanday ishlaydi
 cmd-donate = Botni qoʻllab-quvvatlash
+wrapped-building = 🖼 Chat muzeyiga rasmlarni osyapmiz. Bu bir daqiqagacha vaqt oladi…
+wrapped-caption =
+    <b>Ushbu chat muzeyi, { $year }</b>
+    Zallarda yil davomidagi iqtiboslaringiz osilgan. Marhamat.
+wrapped-open = 🚪 Muzeyga kirish
+wrapped-too_little = Bu yil chatda muzeyni to‘ldirish uchun iqtiboslar kam. Ko‘paytirish uchun xabarga /q bilan javob bering.
+wrapped-later = Hozir muzeyni yig‘ib bo‘lmayapti. Bir necha daqiqadan so‘ng qayta urinib ko‘ring.

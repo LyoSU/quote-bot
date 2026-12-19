@@ -60,6 +60,17 @@ export const EnvSchema = z.object({
     .default('https://api.telegram.org')
     .transform((v) => v.replace(/\/+$/, '')),
 
+  /**
+   * Museum builder (quote-api/wrapped/server.cjs): an internal service that turns a
+   * chat's quotes of the year into a "museum" the web app plays. Unset = /wrapped is off.
+   */
+  WRAPPED_API_URI: z
+    .string()
+    .optional()
+    .transform((v) => v?.trim().replace(/\/+$/, '') || undefined),
+  /** Sent as `x-wrapped-key` when the builder was started with WRAPPED_KEY. */
+  WRAPPED_API_KEY: z.string().optional(),
+
   /** gramads token (https://gramads.net). Ads are shown only to ru-locale users in PM. */
   GRAMADS_TOKEN: z.string().optional(),
 

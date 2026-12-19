@@ -621,3 +621,10 @@ cmd-start = 봇 시작
 cmd-app = 앱 열기
 cmd-help = 사용 방법
 cmd-donate = 봇 후원하기
+wrapped-building = 🖼 이 채팅의 미술관에 그림을 걸고 있어요. 최대 1분 정도 걸립니다…
+wrapped-caption =
+    <b>이 채팅의 미술관, { $year }</b>
+    전시실에는 올해의 인용구가 걸려 있어요. 들어오세요.
+wrapped-open = 🚪 미술관 입장
+wrapped-too_little = 올해 이 채팅에는 미술관을 채우기에 인용구가 너무 적어요. 메시지에 /q로 답장해 더 만들어 보세요.
+wrapped-later = 지금은 미술관을 꾸밀 수 없어요. 몇 분 뒤에 다시 시도해 주세요.

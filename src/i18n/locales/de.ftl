@@ -655,3 +655,10 @@ cmd-start = Bot starten
 cmd-app = App öffnen
 cmd-help = So funktioniert's
 cmd-donate = Bot unterstützen
+wrapped-building = 🖼 Wir hängen die Bilder im Museum dieses Chats auf. Das dauert bis zu einer Minute…
+wrapped-caption =
+    <b>Das Museum dieses Chats, { $year }</b>
+    In den Sälen hängen eure Zitate des Jahres. Tretet ein.
+wrapped-open = 🚪 Museum betreten
+wrapped-too_little = Dieser Chat hat in diesem Jahr zu wenige Zitate für ein Museum. Antwortet mit /q auf Nachrichten, damit es mehr werden.
+wrapped-later = Das Museum lässt sich gerade nicht aufbauen. Versucht es in ein paar Minuten noch einmal.

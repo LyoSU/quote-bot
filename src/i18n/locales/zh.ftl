@@ -621,3 +621,10 @@ cmd-start = 启动机器人
 cmd-app = 打开应用
 cmd-help = 使用说明
 cmd-donate = 支持机器人
+wrapped-building = 🖼 正在把画挂进本群的博物馆，最多需要一分钟…
+wrapped-caption =
+    <b>本群博物馆 · { $year }</b>
+    展厅里挂着你们这一年的语录，请进。
+wrapped-open = 🚪 进入博物馆
+wrapped-too_little = 本群今年的语录太少，还撑不起一座博物馆。用 /q 回复消息来多做一些吧。
+wrapped-later = 现在还无法布置博物馆，请过几分钟再试。

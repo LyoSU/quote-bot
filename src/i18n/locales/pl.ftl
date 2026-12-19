@@ -659,3 +659,10 @@ cmd-start = Uruchom bota
 cmd-app = Otwórz aplikację
 cmd-help = Jak to działa
 cmd-donate = Wesprzyj bota
+wrapped-building = 🖼 Wieszamy obrazy w muzeum czatu. To potrwa do minuty…
+wrapped-caption =
+    <b>Muzeum tego czatu, { $year }</b>
+    W salach wiszą wasze cytaty z całego roku. Zapraszamy.
+wrapped-open = 🚪 Wejdź do muzeum
+wrapped-too_little = W tym roku na czacie jest za mało cytatów na muzeum. Odpowiadajcie na wiadomości komendą /q, żeby było ich więcej.
+wrapped-later = Teraz nie da się złożyć muzeum. Spróbujcie za kilka minut.

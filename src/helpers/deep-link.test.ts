@@ -23,7 +23,7 @@ describe('deep links', () => {
   })
 
   it('keeps payloads within Telegram limits', () => {
-    for (const url of [deepLink.forTop('b', gid), deepLink.forGame('b', gid), deepLink.forSettings('b', gid)]) {
+    for (const url of [deepLink.forTop('b', gid), deepLink.forGame('b', gid), deepLink.forWrapped('b', gid), deepLink.forSettings('b', gid)]) {
       const param = new URL(url).searchParams.get('startapp')!
       expect(param.length).toBeLessThanOrEqual(64)
       expect(param).toMatch(/^[A-Za-z0-9_-]+$/)
