@@ -14,10 +14,10 @@ afterEach(() => {
 })
 
 describe('fetchMuseumPoster', () => {
-  it('builds, then fetches the poster of that build', async () => {
+  it('asks for a build, then fetches its poster without waiting for the rest', async () => {
     const fetchMock = vi
       .fn()
-      .mockResolvedValueOnce(Response.json({ v: '1797673672296', builtAt: 1797673672296 }))
+      .mockResolvedValueOnce(Response.json({ v: '1797673672296' }))
       .mockResolvedValueOnce(new Response(new Uint8Array([9, 8, 7])))
     vi.stubGlobal('fetch', fetchMock)
 
@@ -25,7 +25,7 @@ describe('fetchMuseumPoster', () => {
 
     expect(result).toEqual({ status: 'ready', poster: new Uint8Array([9, 8, 7]) })
     const [build, poster] = fetchMock.mock.calls as unknown as [Call, Call]
-    expect(build[0]).toBe('http://wrapped:4890/museums/-1001234567890')
+    expect(build[0]).toBe('http://wrapped:4890/museums/-1001234567890?wait=poster')
     expect(build[1].method).toBe('POST')
     expect(build[1].headers['x-wrapped-key']).toBe('k')
     expect(poster[0]).toBe('http://wrapped:4890/museums/-1001234567890/1797673672296/poster.jpg')

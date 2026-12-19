@@ -3,12 +3,12 @@ import { logger } from '../../core/logger'
 
 const log = logger.child({ module: 'wrapped' })
 
-/** A build is about ten CPU-seconds, but it may wait in the builder's queue behind others. */
+/** The poster comes a few seconds into a build, but the build may wait in the builder's queue behind others. */
 const BUILD_TIMEOUT_MS = 120_000
 const POSTER_TIMEOUT_MS = 15_000
 
 export type MuseumPoster =
-  /** The museum is built; `poster` is the JPEG the bot posts as its entrance. */
+  /** The museum is built or being finished; `poster` is the JPEG the bot posts as its entrance. */
   | { status: 'ready'; poster: Uint8Array }
   /** The chat has too few quotes this year to fill the halls. */
   | { status: 'too_little' }
@@ -23,13 +23,15 @@ function headers(): Record<string, string> {
 
 /**
  * Asks the builder for a chat's museum (built now, or reused if it has a recent one)
- * and returns its poster. Never throws: every failure is a status the caller words.
+ * and returns its poster. The builder answers `wait=poster` as soon as the poster exists
+ * and finishes the halls meanwhile; the web app waits for those when the button is pressed.
+ * Never throws: every failure is a status the caller words.
  */
 export async function fetchMuseumPoster(chatId: number): Promise<MuseumPoster> {
   const base = config.WRAPPED_API_URI
   if (!base) return UNAVAILABLE
   try {
-    const built = await fetch(`${base}/museums/${chatId}`, {
+    const built = await fetch(`${base}/museums/${chatId}?wait=poster`, {
       method: 'POST',
       headers: headers(),
       signal: AbortSignal.timeout(BUILD_TIMEOUT_MS),
