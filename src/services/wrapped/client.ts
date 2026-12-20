@@ -3,8 +3,12 @@ import { logger } from '../../core/logger'
 
 const log = logger.child({ module: 'wrapped' })
 
-/** The poster comes a few seconds into a build, but the build may wait in the builder's queue behind others. */
-const BUILD_TIMEOUT_MS = 120_000
+/**
+ * The poster comes a few seconds into a build, but the build may wait in the builder's
+ * queue behind others. Just under the five minutes after which Node's fetch gives up on
+ * response headers by itself.
+ */
+const BUILD_TIMEOUT_MS = 280_000
 const POSTER_TIMEOUT_MS = 15_000
 
 export type MuseumPoster =
