@@ -42,17 +42,26 @@ export async function postMuseum(ctx: BotContext, chatId: number, link: string, 
 
   const notice = await ctx.reply(ctx.t('wrapped-building'), replyTo).catch(() => null)
   const museum = await fetchPoster(chatId)
-  if (notice) await ctx.api.deleteMessage(chatId, notice.message_id).catch(() => undefined)
 
-  if (museum.status !== 'ready') {
-    await ctx.reply(ctx.t(museum.status === 'too_little' ? 'wrapped-too_little' : 'wrapped-later'), replyTo)
-    return
-  }
-  await ctx.replyWithPhoto(new InputFile(museum.poster, 'museum.jpg'), {
+  // The notice goes last, so the chat is never left with nothing.
+  try {
+    if (museum.status !== 'ready') {
+      await ctx.reply(ctx.t(museum.status === 'too_little' ? 'wrapped-too_little' : 'wrapped-later'), replyTo)
+      return
+    }
     // As text: Fluent would group a number's digits ("2 026").
-    caption: ctx.t('wrapped-caption', { year: String(YEAR) }),
-    parse_mode: 'HTML',
-    reply_markup: new InlineKeyboard().url(ctx.t('wrapped-open'), link),
-    ...replyTo,
-  })
+    const caption = ctx.t('wrapped-caption', { year: String(YEAR) })
+    const entrance = {
+      parse_mode: 'HTML' as const,
+      reply_markup: new InlineKeyboard().url(ctx.t('wrapped-open'), link),
+      ...replyTo,
+    }
+    await ctx.replyWithPhoto(new InputFile(museum.poster, 'museum.jpg'), { caption, ...entrance }).catch((err: unknown) => {
+      // A chat may not let the bot send photos: the museum opens without its poster too.
+      log.warn({ err, chatId }, 'poster not sent, posting the link as text')
+      return ctx.reply(caption, entrance)
+    })
+  } finally {
+    if (notice) await ctx.api.deleteMessage(chatId, notice.message_id).catch(() => undefined)
+  }
 }

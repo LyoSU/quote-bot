@@ -38,6 +38,18 @@ describe('postMuseum', () => {
     expect(extra.reply_markup.inline_keyboard).toEqual([[{ text: 'wrapped-open', url: LINK }]])
   })
 
+  it('posts the button as text when the chat takes no photos', async () => {
+    const { ctx, reply, replyWithPhoto, deleteMessage } = fakeCtx()
+    replyWithPhoto.mockRejectedValueOnce(new Error('not enough rights to send photos'))
+
+    await postMuseum(ctx, -100123, LINK, poster({ status: 'ready', poster: new Uint8Array([1]) }))
+
+    const [text, extra] = reply.mock.calls[1] as unknown as [string, { reply_markup: { inline_keyboard: { url: string }[][] } }]
+    expect(text).toBe('wrapped-caption:{"year":"2026"}')
+    expect(extra.reply_markup.inline_keyboard[0]?.[0]?.url).toBe(LINK)
+    expect(deleteMessage).toHaveBeenCalledWith(-100123, 77)
+  })
+
   it('says so when the chat has too few quotes', async () => {
     const { ctx, reply, replyWithPhoto } = fakeCtx()
     await postMuseum(ctx, -100123, LINK, poster({ status: 'too_little' }))
