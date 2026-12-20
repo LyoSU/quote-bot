@@ -104,7 +104,7 @@ async function handleRate(ctx: BotContext, kind: 'rate' | 'irate'): Promise<void
   // Only what the keyboard and app link need — never the archived payload.
   const quote = await Quote.findOneAndUpdate(filter, buildVoteUpdate(userId, rateName), {
     new: true,
-    projection: { group: 1, local_id: 1, rate: 1 },
+    projection: { group: 1, local_id: 1, rate: 1, createdAt: 1 },
   })
     .lean<QuoteDoc>()
     .catch(() => null)

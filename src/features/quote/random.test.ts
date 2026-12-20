@@ -77,7 +77,7 @@ describe('sampleQuote — the full pool', () => {
     expect(await sampleQuote(group, [], () => 0.3)).toBe(quote)
     const filter = { group, 'rate.score': { $gt: 0 } }
     expect(count).toHaveBeenCalledWith(filter)
-    expect(find).toHaveBeenCalledWith(filter)
+    expect(find).toHaveBeenCalledWith(filter, null, { hint: { group: 1, 'rate.score': -1 } })
     expect(chain.sort).toHaveBeenCalledWith({ 'rate.score': -1 })
     expect(chain.limit).toHaveBeenCalledWith(1)
     expect(Quote.aggregate).not.toHaveBeenCalled()
@@ -87,6 +87,31 @@ describe('sampleQuote — the full pool', () => {
     count.mockResolvedValueOnce(0 as never)
     expect(await sampleQuote(group, [], () => 0.5)).toBeUndefined()
     expect(find).not.toHaveBeenCalled()
+  })
+
+  const failing = (err: Error) => {
+    const chain = findReturning([])
+    chain.lean.mockRejectedValueOnce(err)
+    return chain
+  }
+
+  it('picks the same position without the hint where the index does not exist', async () => {
+    const missing = Object.assign(new Error('planner returned error :: caused by :: hint provided does not correspond to an existing index'), { code: 2 })
+    const retry = findReturning([quote])
+    count.mockResolvedValueOnce(4 as never)
+    find.mockReturnValueOnce(failing(missing) as never).mockReturnValueOnce(retry as never)
+    expect(await sampleQuote(group, [], () => 0.5)).toBe(quote)
+    expect(find).toHaveBeenLastCalledWith({ group, 'rate.score': { $gt: 0 } }, null, {})
+    expect(retry.sort).toHaveBeenCalledWith({ 'rate.score': -1, _id: -1 })
+    expect(retry.skip).toHaveBeenCalledWith(2)
+    expect(count).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not retry any other failure', async () => {
+    count.mockResolvedValueOnce(4 as never)
+    find.mockReturnValueOnce(failing(Object.assign(new Error('not primary'), { code: 10107 })) as never)
+    await expect(sampleQuote(group, [], () => 0)).rejects.toThrow('not primary')
+    expect(find).toHaveBeenCalledTimes(1)
   })
 
   it('counts again when the pool shrank between the count and the pick', async () => {

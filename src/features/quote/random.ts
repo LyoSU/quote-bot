@@ -1,5 +1,6 @@
 import { Composer, type InlineKeyboard } from 'grammy'
 import { Types } from 'mongoose'
+import { logger } from '../../core/logger'
 import type { BotContext } from '../../core/types'
 import { Group, Quote } from '../../db/models'
 import { deepLink } from '../../helpers/deep-link'
@@ -9,8 +10,11 @@ import { resolveQuoteLink } from './app-link'
 import { checkQuoteRate } from './rate-limit'
 import { buildRatingKeyboard } from './reply-markup'
 
+const log = logger.child({ module: 'random' })
+
 export interface SampledQuote {
   _id: Types.ObjectId
+  createdAt?: Date
   file_id?: string
   local_id?: number
   rate?: { score?: number; votes?: { vote?: unknown[] }[] }
@@ -41,6 +45,17 @@ export async function sampleQuote(
   return pickUniform({ group: groupId, 'rate.score': { $gt: 0 } }, rng)
 }
 
+/** The declared { group, rate.score } index (see db/models/quote.ts). */
+const RATED_INDEX = { group: 1, 'rate.score': -1 } as const
+
+type RatedFilter = { group: Types.ObjectId; 'rate.score': { $gt: number } }
+
+/** Mongo's answer to a hint naming an index that is absent (or hidden). */
+function isMissingIndexHint(err: unknown): boolean {
+  const { code, message } = (err ?? {}) as { code?: unknown; message?: unknown }
+  return code === 2 && typeof message === 'string' && message.includes('hint provided does not correspond to an existing index')
+}
+
 /**
  * One rated quote of a group, each with the same 1/n chance, reading one document.
  *
@@ -54,22 +69,38 @@ export async function sampleQuote(
  *
  * A quote unrated or forgotten between the count and the pick can leave k past the
  * end; the pool is counted again rather than settling for a neighbour.
+ *
+ * The pick pins its index. Left to choose, the planner re-ran its trials on nearly
+ * every pick (the skip makes each one cost differently), and the trial of
+ * { group, createdAt } fetches a document per step: up to k documents read to return
+ * one. The count needs no hint: COUNT_SCAN is its only candidate plan.
  */
-async function pickUniform(
-  filter: { group: Types.ObjectId; 'rate.score': { $gt: number } },
-  rng: () => number,
-): Promise<SampledQuote | undefined> {
+async function pickUniform(filter: RatedFilter, rng: () => number): Promise<SampledQuote | undefined> {
   for (let attempt = 0; attempt < 2; attempt++) {
     const n = await Quote.countDocuments(filter)
     if (n === 0) return undefined
-    const [quote] = await Quote.find(filter)
-      .sort({ 'rate.score': -1 })
-      .skip(Math.floor(rng() * n))
-      .limit(1)
-      .lean<SampledQuote[]>()
+    const quote = await ratedAt(filter, Math.floor(rng() * n))
     if (quote) return quote
   }
   return undefined
+}
+
+/**
+ * The k-th rated quote in index order. Indexes are managed out-of-band (autoIndex is
+ * off), so a fresh install may lack this one; a hint then fails the query, and the pick
+ * falls back to a sort in memory. That one needs `_id` as a tie-breaker: with equal
+ * scores its order changes with the skip, and some quotes would never come up.
+ */
+async function ratedAt(filter: RatedFilter, k: number): Promise<SampledQuote | undefined> {
+  const pick = (options: { hint?: typeof RATED_INDEX }, sort: Record<string, 1 | -1>) =>
+    Quote.find(filter, null, options).sort(sort).skip(k).limit(1).lean<SampledQuote[]>()
+  try {
+    return (await pick({ hint: RATED_INDEX }, { 'rate.score': -1 }))[0]
+  } catch (err) {
+    if (!isMissingIndexHint(err)) throw err
+    log.warn({ key: RATED_INDEX }, 'quotes index is missing, random picks run unhinted')
+    return (await pick({}, { 'rate.score': -1, _id: -1 }))[0]
+  }
 }
 
 /** Roughly 1 in 5 explicit /qrand picks swaps the quote link for the author game. */

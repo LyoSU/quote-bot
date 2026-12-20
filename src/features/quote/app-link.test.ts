@@ -31,6 +31,15 @@ describe('isWeeklyTop', () => {
     expect(q.sort).toHaveBeenCalledWith({ 'rate.score': -1, createdAt: -1 })
   })
 
+  it('skips the query for a quote older than the week, not for one inside it', async () => {
+    const now = Date.UTC(2026, 0, 10)
+    const week = 7 * 86_400_000
+    chain({ _id: quoteId })
+    expect(await isWeeklyTop({ _id: quoteId, group, rate: { score: 3 }, createdAt: new Date(now - week - 1) }, now)).toBe(false)
+    expect(Quote.findOne).not.toHaveBeenCalled()
+    expect(await isWeeklyTop({ _id: quoteId, group, rate: { score: 3 }, createdAt: new Date(now - week) }, now)).toBe(true)
+  })
+
   it('is false when another quote leads', async () => {
     chain({ _id: new Types.ObjectId() })
     expect(await isWeeklyTop({ _id: quoteId, group, rate: { score: 3 } })).toBe(false)

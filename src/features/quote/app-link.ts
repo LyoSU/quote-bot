@@ -15,6 +15,7 @@ export interface LinkableQuote {
   _id?: Types.ObjectId
   group?: Types.ObjectId | null
   local_id?: number | null
+  createdAt?: Date | null
   rate?: { score?: number | null } | null
 }
 
@@ -25,11 +26,14 @@ export function quoteLinkLabel(t: (key: string) => string, localId: number, week
 
 /**
  * Whether the quote is currently #1 by score among its group's quotes from the
- * last 7 days. One query on { group, createdAt }; skipped for unrated quotes.
+ * last 7 days. One query on { group, createdAt }, which reads every quote of that week;
+ * skipped for quotes that cannot win: unrated, or older than the week themselves.
  */
 export async function isWeeklyTop(quote: LinkableQuote, now: number = Date.now()): Promise<boolean> {
   if (!quote._id || !quote.group || !((quote.rate?.score ?? 0) > 0)) return false
-  const top = await Quote.findOne({ group: quote.group, createdAt: { $gte: new Date(now - WEEK_MS) } })
+  const since = new Date(now - WEEK_MS)
+  if (quote.createdAt && quote.createdAt < since) return false
+  const top = await Quote.findOne({ group: quote.group, createdAt: { $gte: since } })
     .sort({ 'rate.score': -1, createdAt: -1 })
     .select({ _id: 1 })
     .lean<{ _id: Types.ObjectId }>()
