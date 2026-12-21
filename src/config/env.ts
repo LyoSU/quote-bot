@@ -71,6 +71,20 @@ export const EnvSchema = z.object({
   /** Sent as `x-wrapped-key` when the builder was started with WRAPPED_KEY. */
   WRAPPED_API_KEY: z.string().optional(),
 
+  /**
+   * fStik catalogue API and the partner token it gave this bot: totals of which
+   * sticker packs groups use go there (services/pack-usage). Without both, nothing
+   * is counted.
+   */
+  FSTIK_API_URI: z
+    .string()
+    .optional()
+    .transform((v) => v?.trim().replace(/\/+$/, '') || undefined),
+  FSTIK_STATS_TOKEN: z
+    .string()
+    .optional()
+    .transform((v) => v?.trim() || undefined),
+
   /** gramads token (https://gramads.net). Ads are shown only to ru-locale users in PM. */
   GRAMADS_TOKEN: z.string().optional(),
 

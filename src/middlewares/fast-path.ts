@@ -3,6 +3,7 @@ import type { BotContext } from '../core/types'
 import { updatesTotal } from '../core/metrics'
 import { considerGab, recordActivity } from '../services/gab'
 import { recordTopic } from '../features/quote/topics'
+import { recordPackUse } from '../services/pack-usage'
 
 /**
  * The single most important performance decision in the bot.
@@ -106,6 +107,8 @@ export async function fastPath(ctx: BotContext, next: NextFunction): Promise<voi
   if (msg && inGroup && ctx.chat && ctx.from && !ctx.from.is_bot) {
     recordActivity(ctx.chat.id, ctx.from.id)
   }
+  // Which sticker packs groups use (totals only, see services/pack-usage).
+  if (ctx.message && inGroup && ctx.chat) recordPackUse(ctx.message, ctx.chat.id)
   // Forum topic names for the quote header (O(1), memory-only; noise included).
   if (msg) recordTopic(msg)
 

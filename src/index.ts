@@ -14,6 +14,7 @@ import { contextMiddleware } from './middlewares/context'
 import { i18nMiddleware } from './i18n'
 import { features } from './features'
 import { statsService } from './services/stats/stats-service'
+import { startPackUsage } from './services/pack-usage'
 import { drainPendingPersists } from './features/quote/persist'
 
 /**
@@ -52,6 +53,7 @@ async function main(): Promise<void> {
   void setupCommands(bot.api)
 
   statsService.start()
+  startPackUsage()
   const runner = startRunner(bot)
   registerPollingGauges(runner, pollWatch)
   startStallWatchdog(runner)
