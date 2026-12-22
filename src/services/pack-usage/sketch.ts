@@ -8,7 +8,6 @@
 const EXACT_LIMIT = 128
 const INDEX_BITS = 10
 const REGISTERS = 1 << INDEX_BITS
-const ALPHA = 0.7213 / (1 + 1.079 / REGISTERS)
 
 /** 32-bit mix of an id (Telegram ids go past 2^32) with the window's salt. */
 export function hashId(id: number, salt: number): number {
@@ -17,6 +16,20 @@ export function hashId(id: number, salt: number): number {
   h = Math.imul(h ^ (h >>> 16), 0x85ebca6b)
   h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35)
   return (h ^ (h >>> 16)) >>> 0
+}
+
+function estimate(registers: Uint8Array): number {
+  const m = registers.length
+  let sum = 0
+  let empty = 0
+  for (const rank of registers) {
+    sum += 2 ** -rank
+    if (rank === 0) empty++
+  }
+  const raw = ((0.7213 / (1 + 1.079 / m)) * m * m) / sum
+  // Linear counting is the better estimate while registers are still empty.
+  if (raw <= 2.5 * m && empty > 0) return Math.round(m * Math.log(m / empty))
+  return Math.round(raw)
 }
 
 export class DistinctSketch {
@@ -40,17 +53,22 @@ export class DistinctSketch {
 
   get size(): number {
     if (this.exact) return this.exact.size
-    const registers = this.registers as Uint8Array
-    let sum = 0
-    let empty = 0
-    for (const rank of registers) {
-      sum += 2 ** -rank
-      if (rank === 0) empty++
+    return estimate(this.registers as Uint8Array)
+  }
+
+  /**
+   * The ids split in two by a bit of their hash, a random half each: two
+   * independent counts of one thing, at no extra memory.
+   */
+  get halves(): [number, number] {
+    if (this.exact) {
+      let upper = 0
+      for (const hash of this.exact) upper += hash >>> 31
+      return [this.exact.size - upper, upper]
     }
-    const raw = (ALPHA * REGISTERS * REGISTERS) / sum
-    // Linear counting is the better estimate while registers are still empty.
-    if (raw <= 2.5 * REGISTERS && empty > 0) return Math.round(REGISTERS * Math.log(REGISTERS / empty))
-    return Math.round(raw)
+    // The register index is the hash's top bits, so its first bit is the split.
+    const registers = this.registers as Uint8Array
+    return [estimate(registers.subarray(0, REGISTERS / 2)), estimate(registers.subarray(REGISTERS / 2))]
   }
 
   private note(hash: number): boolean {
