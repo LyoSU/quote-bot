@@ -8,8 +8,12 @@ const log = logger.child({ module: 'pack-usage' })
 
 /** Four windows a day: a restart loses one at most, and nothing is written to disk. */
 const WINDOW_MS = 6 * 60 * 60 * 1000
-/** The most used packs of a window; the catalogue takes 500 in one request. */
-const MAX_REPORTED = 1000
+/**
+ * A guard, not a selection: the first window had 3083 packs over the threshold,
+ * and a cap of 1000 cut off the small ones, which are the ones that may be
+ * rising. The catalogue takes 500 in one request.
+ */
+export const MAX_REPORTED = 5000
 const BATCH_SIZE = 500
 const REQUEST_TIMEOUT_MS = 30_000
 const RETRY_DELAYS_MS = [5_000, 30_000, 120_000]
@@ -85,15 +89,24 @@ export async function sendBatch(packs: PackUsage[], timestamp: number, deps: Sen
   }
 }
 
+/** Sends a window's packs one batch after another; returns how many arrived. */
+export async function sendReport(packs: PackUsage[], send: typeof sendBatch = sendBatch): Promise<number> {
+  const reported = packs.slice(0, MAX_REPORTED)
+  let delivered = 0
+  let timestamp = 0
+  for (let i = 0; i < reported.length; i += BATCH_SIZE) {
+    const batch = reported.slice(i, i + BATCH_SIZE)
+    // The catalogue knows a batch by its timestamp: no two may share one.
+    timestamp = Math.max(Date.now(), timestamp + 1)
+    if (await send(batch, timestamp)) delivered += batch.length
+  }
+  return delivered
+}
+
 async function closeWindow(): Promise<void> {
   const seen = counter.size
   const packs = counter.close()
-  const reported = packs.slice(0, MAX_REPORTED)
-  let delivered = 0
-  for (let i = 0; i < reported.length; i += BATCH_SIZE) {
-    const batch = reported.slice(i, i + BATCH_SIZE)
-    if (await sendBatch(batch, Date.now())) delivered += batch.length
-  }
+  const delivered = await sendReport(packs)
   log.info({ seen, qualified: packs.length, delivered }, 'pack usage window closed')
 }
 

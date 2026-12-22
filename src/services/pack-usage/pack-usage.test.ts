@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from 'vitest'
 import type { Message } from 'grammy/types'
 import { DistinctSketch, hashId } from './sketch'
-import { PackUsageCounter, PEOPLE_PER_GROUP } from './counter'
-import { batchBody, packUseOf, sendBatch } from './index'
+import { PackUsageCounter, PEOPLE_PER_GROUP, type PackUsage } from './counter'
+import { batchBody, MAX_REPORTED, packUseOf, sendBatch, sendReport } from './index'
 
 /** `people` different people using a pack, spread over `groups` groups. */
 function use(counter: PackUsageCounter, pack: string, people: number, groups: number, from = 0): void {
@@ -126,5 +126,24 @@ describe('sendBatch', () => {
     const down = vi.fn<typeof fetch>().mockImplementation(async () => answer(503))
     await expect(sendBatch(packs, 5, { fetchFn: down, delays: [0, 0] })).resolves.toBe(false)
     expect(down).toHaveBeenCalledTimes(3)
+  })
+})
+
+describe('sendReport', () => {
+  const packs = (n: number): PackUsage[] =>
+    Array.from({ length: n }, (_, i) => ({ name: `pack_${i}`, people: 5, groups: 3, growth: 1 }))
+
+  it('sends every pack of a usual window, in batches told apart by their timestamps', async () => {
+    const send = vi.fn<typeof sendBatch>().mockResolvedValue(true)
+    await expect(sendReport(packs(3083), send)).resolves.toBe(3083)
+    expect(send.mock.calls.map(([batch]) => batch.length)).toEqual([500, 500, 500, 500, 500, 500, 83])
+    expect(new Set(send.mock.calls.map(([, timestamp]) => timestamp)).size).toBe(7)
+  })
+
+  it('goes on after a lost batch, and has a ceiling', async () => {
+    const send = vi.fn<typeof sendBatch>().mockResolvedValue(true).mockResolvedValueOnce(false)
+    await expect(sendReport(packs(1200), send)).resolves.toBe(700)
+    send.mockClear()
+    await expect(sendReport(packs(MAX_REPORTED + 1), send)).resolves.toBe(MAX_REPORTED)
   })
 })
