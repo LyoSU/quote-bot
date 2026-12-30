@@ -457,6 +457,11 @@ qs-color-title =
 qs-row-style = 🎨 Bubble style
 qs-style-glass = Glass
 qs-style-classic = Classic
+qs-row-personal = 🎭 Members' own themes
+qs-style-title =
+    <b>🎨 Bubble style</b>
+
+    It suits a moment: a confession, an argument, a great thought. For one quote only, name it in the command, e.g. <code>/q court</code>
 qs-row-backdrop = 🖼 Image background
 qs-backdrop-doodle = Doodles
 qs-backdrop-mesh = Gradient

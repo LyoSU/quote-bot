@@ -41,6 +41,11 @@ describe('bareMentionArgs', () => {
     expect(bareMentionArgs(text, [mentionAt(text, BOT)], BOT)).toBeNull()
   })
 
+  it('rejects a style name, which is an everyday word', () => {
+    const text = '@QuotLyBot error'
+    expect(bareMentionArgs(text, [{ type: 'mention', offset: 0, length: 10 }], 'QuotLyBot')).toBeNull()
+  })
+
   it('rejects a mention of another bot', () => {
     const text = '@OtherBot'
     expect(bareMentionArgs(text, [mentionAt(text, 'OtherBot')], BOT)).toBeNull()

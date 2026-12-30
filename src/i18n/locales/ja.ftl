@@ -392,6 +392,11 @@ qs-color-title =
 qs-row-style = 🎨 吹き出しスタイル
 qs-style-glass = ガラス
 qs-style-classic = クラシック
+qs-row-personal = 🎭 メンバー個人のテーマ
+qs-style-title =
+    <b>🎨 吹き出しのスタイル</b>
+
+    1つの引用だけに使うには、コマンドにスタイル名を付けます。例: <code>/q court</code>
 qs-row-backdrop = 🖼 画像の背景
 qs-backdrop-doodle = 落書き
 qs-backdrop-mesh = グラデーション

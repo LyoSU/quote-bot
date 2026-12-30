@@ -424,6 +424,11 @@ qs-color-title =
 qs-row-style = 🎨 Styl dymka
 qs-style-glass = Szkło
 qs-style-classic = Klasyczny
+qs-row-personal = 🎭 Własne motywy uczestników
+qs-style-title =
+    <b>🎨 Styl dymka</b>
+
+    Tylko dla jednego cytatu podaj styl w poleceniu, np. <code>/q court</code>
 qs-row-backdrop = 🖼 Tło obrazu
 qs-backdrop-doodle = Wzór
 qs-backdrop-mesh = Gradient

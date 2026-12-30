@@ -68,6 +68,8 @@ export interface AssembleDeps {
    * Bot API server's getUserInfo, never present on native updates. Best-effort.
    */
   getUserEmojiStatus: (telegramId: number) => Promise<string | undefined>
+  /** Theme an author picked for themselves; omitted when it does not apply. */
+  getAuthorStyle?: (telegramId: number) => Promise<string | undefined>
   /** Group-level privacy (forces anonymization for the whole quote). */
   groupPrivacy: boolean
   /** Render the author's role/title (admin custom title / author signature) top-right. */
@@ -378,6 +380,11 @@ export async function assembleQuoteMessages(
     })
     // `photo: false` stops the renderer's own avatar lookup (getChat / public userpic).
     if (displayPrivate && message.from) message.from.photo = false
+    const shownId = displayFrom.id
+    if (deps.getAuthorStyle && typeof shownId === 'number' && shownId > 0 && !isSyntheticId(shownId)) {
+      const style = await deps.getAuthorStyle(shownId).catch(() => undefined)
+      if (style) message.style = style
+    }
     messages.push(message)
 
     lastSenderId = effectiveSenderId

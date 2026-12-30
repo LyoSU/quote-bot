@@ -417,6 +417,11 @@ qs-color-title =
 qs-row-style = 🎨 Стыль бабла
 qs-style-glass = Шкло
 qs-style-classic = Класіка
+qs-row-personal = 🎭 Уласныя тэмы ўдзельнікаў
+qs-style-title =
+    <b>🎨 Стыль бабла</b>
+
+    Толькі для адной цытаты назавіце стыль у камандзе, напрыклад <code>/q court</code>
 qs-row-backdrop = 🖼 Фон карцінак
 qs-backdrop-doodle = Узор
 qs-backdrop-mesh = Градыент

@@ -420,6 +420,11 @@ qs-color-title =
 qs-row-style = 🎨 Стиль пузыря
 qs-style-glass = Стекло
 qs-style-classic = Классика
+qs-row-personal = 🎭 Личные темы участников
+qs-style-title =
+    <b>🎨 Стиль бабла</b>
+
+    Стиль подходит к моменту: признание, спор, великая мысль. Только для одной цитаты назовите его в команде, например <code>/q court</code>
 qs-row-backdrop = 🖼 Фон картинок
 qs-backdrop-doodle = Узор
 qs-backdrop-mesh = Градиент

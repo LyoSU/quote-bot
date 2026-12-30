@@ -392,6 +392,11 @@ qs-color-title =
 qs-row-style = 🎨 Balon stili
 qs-style-glass = Cam
 qs-style-classic = Klasik
+qs-row-personal = 🎭 Üyelerin kendi temaları
+qs-style-title =
+    <b>🎨 Balon stili</b>
+
+    Yalnızca bir alıntı için stili komutta yazın, örneğin <code>/q court</code>
 qs-row-backdrop = 🖼 Görsel arka planı
 qs-backdrop-doodle = Desen
 qs-backdrop-mesh = Gradyan

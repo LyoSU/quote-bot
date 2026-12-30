@@ -5,16 +5,17 @@ import {
   panelBody,
   buildCategoryKeyboard,
   nextBrand,
-  nextStyle,
   nextBackdrop,
   nextFormat,
   nextGab,
   nextPartialMode,
   resolveView,
+  styleKeyboard,
   COLOR_PRESETS,
   GAB_PRESETS,
   type QuoteSettingsView,
 } from './menu'
+import { QUOTE_STYLES } from '../quote/styles'
 
 const view = (over: Partial<QuoteSettingsView> = {}): QuoteSettingsView => ({
   scope: 'group',
@@ -23,6 +24,7 @@ const view = (over: Partial<QuoteSettingsView> = {}): QuoteSettingsView => ({
   color: COLOR_PRESETS[0]!.value,
   brand: 'apple',
   style: 'glass',
+  personalStyles: true,
   backdrop: 'doodle',
   suffix: '💜',
   gab: 800,
@@ -48,11 +50,6 @@ describe('cyclers', () => {
     expect(nextBackdrop('doodle')).toBe('mesh')
     expect(nextBackdrop('mesh')).toBe('aurora')
     expect(nextBackdrop('aurora')).toBe('doodle')
-  })
-
-  it('cycles the bubble style glass → classic → glass', () => {
-    expect(nextStyle('glass')).toBe('classic')
-    expect(nextStyle('classic')).toBe('glass')
   })
 
   it('cycles the partial-quote mode framed → plain → off → framed', () => {
@@ -98,12 +95,38 @@ describe('buildMainMenu', () => {
   })
 })
 
+describe('styleKeyboard', () => {
+  const t = (k: string): string => k
+
+  it('offers every style of the catalog, marks the current one and leads back', () => {
+    const kb = styleKeyboard(view({ style: 'court', locale: 'uk' }), t)
+    const cb = callbacks(kb)
+    expect(cb.filter((c) => c.startsWith('qs:style:set:'))).toHaveLength(QUOTE_STYLES.length)
+    expect(cb.at(-1)).toBe('qs:cat:appearance')
+    const marked = kb.inline_keyboard.flat().filter((b) => b.text.startsWith('✅'))
+    expect(marked.map((b) => b.text)).toEqual(['✅ Зала суду'])
+    expect(Math.max(...kb.inline_keyboard.map((row) => row.length))).toBeLessThanOrEqual(2)
+    expect(Math.min(...kb.inline_keyboard.map((row) => row.length))).toBeGreaterThan(0)
+  })
+
+  it('shows the switch for personal themes to groups only', () => {
+    expect(callbacks(buildCategoryKeyboard('appearance', view(), t))).toContain('qs:toggle:personal')
+    expect(callbacks(buildCategoryKeyboard('appearance', view({ scope: 'user' }), t))).not.toContain('qs:toggle:personal')
+  })
+
+  it('opens in place in the rich menu', () => {
+    const html = buildRichMenu(view(), t, { picker: 'style' })
+    expect(html).toContain('data="qs:style:set:mugshot"')
+    expect(html).not.toContain('data="qs:style"')
+  })
+})
+
 describe('buildCategoryKeyboard', () => {
   const t = (k: string): string => k
 
   it('appearance opens the color/suffix pickers and cycles format/brand', () => {
     const cb = callbacks(buildCategoryKeyboard('appearance', view(), t))
-    expect(cb).toEqual(expect.arrayContaining(['qs:cycle:format', 'qs:cycle:style', 'qs:cycle:backdrop', 'qs:color', 'qs:cycle:brand', 'qs:suffix']))
+    expect(cb).toEqual(expect.arrayContaining(['qs:cycle:format', 'qs:style', 'qs:cycle:backdrop', 'qs:color', 'qs:cycle:brand', 'qs:suffix']))
     expect(cb).toContain('qs:open') // back to the menu
   })
 

@@ -392,6 +392,11 @@ qs-color-title =
 qs-row-style = 🎨 气泡样式
 qs-style-glass = 玻璃
 qs-style-classic = 经典
+qs-row-personal = 🎭 成员个人主题
+qs-style-title =
+    <b>🎨 气泡样式</b>
+
+    仅用于一条引用时，在命令中写上样式名，例如 <code>/q court</code>
 qs-row-backdrop = 🖼 图片背景
 qs-backdrop-doodle = 涂鸦
 qs-backdrop-mesh = 渐变

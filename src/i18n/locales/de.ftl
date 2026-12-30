@@ -416,6 +416,11 @@ qs-color-title =
 qs-row-style = 🎨 Blasenstil
 qs-style-glass = Glas
 qs-style-classic = Klassisch
+qs-row-personal = 🎭 Eigene Designs der Mitglieder
+qs-style-title =
+    <b>🎨 Blasenstil</b>
+
+    Nur für ein Zitat: Stil im Befehl nennen, z. B. <code>/q court</code>
 qs-row-backdrop = 🖼 Bildhintergrund
 qs-backdrop-doodle = Muster
 qs-backdrop-mesh = Verlauf

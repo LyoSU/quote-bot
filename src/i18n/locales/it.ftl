@@ -412,6 +412,11 @@ qs-color-title =
 qs-row-style = 🎨 Stile del fumetto
 qs-style-glass = Vetro
 qs-style-classic = Classico
+qs-row-personal = 🎭 Temi personali dei membri
+qs-style-title =
+    <b>🎨 Stile del fumetto</b>
+
+    Per una sola citazione, indica lo stile nel comando, ad es. <code>/q court</code>
 qs-row-backdrop = 🖼 Sfondo dell'immagine
 qs-backdrop-doodle = Scarabocchi
 qs-backdrop-mesh = Sfumatura

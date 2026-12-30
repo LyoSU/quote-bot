@@ -419,6 +419,11 @@ qs-color-title =
 qs-row-style = 🎨 Estilo de burbuja
 qs-style-glass = Cristal
 qs-style-classic = Clásico
+qs-row-personal = 🎭 Temas propios de los miembros
+qs-style-title =
+    <b>🎨 Estilo de burbuja</b>
+
+    Para una sola cita, indica el estilo en el comando, p. ej. <code>/q court</code>
 qs-row-backdrop = 🖼 Fondo de imagen
 qs-backdrop-doodle = Garabatos
 qs-backdrop-mesh = Degradado

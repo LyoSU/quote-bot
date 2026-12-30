@@ -44,6 +44,11 @@ describe('parseQuoteArgs', () => {
     expect(parseQuoteArgs('transparent').color).toEqual({ kind: 'transparent' })
   })
 
+  it('takes a style by name, for this quote', () => {
+    expect(parseQuoteArgs('Court r 2')).toMatchObject({ style: 'court', reply: true, count: 2, unknown: [] })
+    expect(parseQuoteArgs('nosuchstyle').style).toBeUndefined()
+  })
+
   it('collects tokens it cannot classify into unknown', () => {
     const r = parseQuoteArgs('reply notacolor 3')
     expect(r.reply).toBe(true)

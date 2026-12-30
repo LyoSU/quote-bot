@@ -1,4 +1,5 @@
 import { parseColor, type ColorSpec } from './color'
+import { findStyle } from './styles'
 
 /**
  * Pure parser for `/q` arguments. Kept 1:1 with the legacy flag syntax (minus
@@ -17,6 +18,7 @@ import { parseColor, type ColorSpec } from './color'
  *   s | stories                          → boolean flags
  *   s<number>  (s2, s1.5, s-1)           → scale
  *   <integer>  (3, -3)                   → count (negative = quote backwards)
+ *   a style id (court, mugshot, frog)    → style, for this quote only
  *   a color    (#hex, hex, name, rgb(),  → color
  *               a/b, //x, random, transparent)
  *   else                                 → unknown[]
@@ -34,6 +36,7 @@ export interface ParsedQuoteArgs {
   count?: number
   scale?: number
   color?: ColorSpec
+  style?: string
   unknown: string[]
 }
 
@@ -86,6 +89,12 @@ export function parseQuoteArgs(argString: string): ParsedQuoteArgs {
 
     if (result.count === undefined && INT_RE.test(token)) {
       result.count = parseInt(token, 10)
+      continue
+    }
+
+    const style = result.style === undefined ? findStyle(lower) : undefined
+    if (style) {
+      result.style = style.id
       continue
     }
 

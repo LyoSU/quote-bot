@@ -392,6 +392,11 @@ qs-color-title =
 qs-row-style = 🎨 Balon üslubu
 qs-style-glass = Şüşə
 qs-style-classic = Klassik
+qs-row-personal = 🎭 Üzvlərin öz mövzuları
+qs-style-title =
+    <b>🎨 Balon üslubu</b>
+
+    Yalnız bir sitat üçün üslubu əmrdə yazın, məsələn <code>/q court</code>
 qs-row-backdrop = 🖼 Şəkil fonu
 qs-backdrop-doodle = Naxış
 qs-backdrop-mesh = Qradiyent

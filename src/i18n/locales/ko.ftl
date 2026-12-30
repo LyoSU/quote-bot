@@ -392,6 +392,11 @@ qs-color-title =
 qs-row-style = 🎨 말풍선 스타일
 qs-style-glass = 유리
 qs-style-classic = 클래식
+qs-row-personal = 🎭 멤버 개인 테마
+qs-style-title =
+    <b>🎨 말풍선 스타일</b>
+
+    인용 하나에만 쓰려면 명령에 스타일 이름을 넣으세요. 예: <code>/q court</code>
 qs-row-backdrop = 🖼 이미지 배경
 qs-backdrop-doodle = 낙서
 qs-backdrop-mesh = 그라데이션

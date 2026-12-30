@@ -21,6 +21,8 @@ const groupSchema = new Schema(
         emojiSuffix: { type: String },
         emojiBrand: { type: String },
         style: { type: String },
+        /** Members' own themes on their messages; missing = allowed. */
+        personalStyles: { type: Boolean },
         backdrop: { type: String },
         partialMode: { type: String },
         format: { type: String },

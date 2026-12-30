@@ -150,6 +150,8 @@ export interface QuoteMessage extends QuoteSpecialFields {
   document?: QuoteDocument
   /** Audio file → renderer draws a Telegram-style audio row. */
   audio?: QuoteAudio
+  /** Bubble style of this message, when its author has one of their own. */
+  style?: string
   senderTag?: string
   /** Who carries the tag: owner/admin render as purple/green pills, member as plain text. */
   senderTagRole?: QuoteSenderTagRole
@@ -190,7 +192,7 @@ export interface QuoteGenerationRequest {
   height?: number
   scale?: number
   emojiBrand?: string
-  /** Bubble style preset ('glass' | 'classic'); older renderers ignore it. */
+  /** Bubble style of the quote; a message's own `style` wins. */
   style?: string
   /** Image/stories wallpaper ('doodle' | 'mesh' | 'aurora'); older renderers ignore it. */
   backdrop?: string

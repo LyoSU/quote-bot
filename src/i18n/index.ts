@@ -10,7 +10,7 @@ export const DEFAULT_LOCALE = 'en'
  * the user's chosen language, then their Telegram client language, then the
  * default.
  */
-function negotiateLocale(ctx: BotContext): string {
+export function negotiateLocale(ctx: BotContext): string {
   const fromGroup = ctx.group?.settings?.locale
   const fromUser = ctx.user?.settings?.locale
   const fromClient = ctx.from?.language_code?.split('-')[0]

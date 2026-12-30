@@ -11,6 +11,7 @@ import { assembleQuoteMessages, type AssembleDeps, type RawMessage } from './ass
 import { handleQuoteError, replyHtml } from './errors'
 import { bareMentionArgs } from './mention'
 import { isOwnMessage } from './own-message'
+import { authorStyle, quoteStyle } from './styles'
 import { parseQuoteArgs } from './parse-args'
 import type { BotApiQuote } from './rich'
 import { pmBatcher } from './pm-batch'
@@ -231,7 +232,13 @@ async function renderQuote(
   const bgSetting = pickSetting(group?.settings?.quote?.backgroundColor, user?.settings?.quote?.backgroundColor)
   const emojiSuffix = pickSetting(group?.settings?.quote?.emojiSuffix, user?.settings?.quote?.emojiSuffix)
   const emojiBrandSetting = pickSetting(group?.settings?.quote?.emojiBrand, user?.settings?.quote?.emojiBrand)
-  const style = pickSetting(group?.settings?.quote?.style, user?.settings?.quote?.style) ?? undefined
+  const style = quoteStyle({
+    flag: flag.style,
+    group: group?.settings?.quote?.style,
+    caller: user?.settings?.quote?.style,
+    inGroup: Boolean(group),
+  })
+  const personalStyles = Boolean(group) && !flag.style && (group?.settings?.quote?.personalStyles ?? true)
   const backdrop = pickSetting(group?.settings?.quote?.backdrop, user?.settings?.quote?.backdrop) ?? undefined
 
   // Default output format applies only when no explicit format flag was given.
@@ -282,7 +289,19 @@ async function renderQuote(
   }
 
   // ---- Assemble into renderer messages ----
-  const privacyCache = new Map<number, Promise<boolean>>()
+  type AuthorSettings = { privacy?: boolean; quote?: { style?: string } } | undefined
+  const authorCache = new Map<number, Promise<AuthorSettings>>()
+  const authorSettings = (telegramId: number): Promise<AuthorSettings> => {
+    let found = authorCache.get(telegramId)
+    if (!found) {
+      found = User.findOne({ telegram_id: telegramId })
+        .select('settings.privacy settings.quote.style')
+        .lean<{ settings?: NonNullable<AuthorSettings> } | null>()
+        .then((u) => u?.settings)
+      authorCache.set(telegramId, found)
+    }
+    return found
+  }
   const memberCache = new Map<number, boolean>()
   const authorTagCache = new Map<number, Promise<string | undefined>>()
   const deps: AssembleDeps = {
@@ -319,17 +338,10 @@ async function renderQuote(
     roleLabels: { owner: ctx.t('quote-tag-owner'), admin: ctx.t('quote-tag-admin') },
     enrichHidden: (name) => resolveHiddenSender(name),
     getUserEmojiStatus: (telegramId) => botApi.getUserEmojiStatus(telegramId),
-    isUserPrivate: (telegramId) => {
-      // The promise is cached: the photo prefetch and the per-message pass ask concurrently.
-      const cached = privacyCache.get(telegramId)
-      if (cached) return cached
-      const isPriv = User.findOne({ telegram_id: telegramId })
-        .select('settings.privacy')
-        .lean<{ settings?: { privacy?: boolean } }>()
-        .then((u) => Boolean(u?.settings?.privacy))
-      privacyCache.set(telegramId, isPriv)
-      return isPriv
-    },
+    isUserPrivate: async (telegramId) => Boolean((await authorSettings(telegramId))?.privacy),
+    getAuthorStyle: personalStyles
+      ? async (telegramId) => authorStyle((await authorSettings(telegramId))?.quote?.style)
+      : undefined,
     isGroupMember: async (telegramId) => {
       if (!group) return false
       const cached = memberCache.get(telegramId)

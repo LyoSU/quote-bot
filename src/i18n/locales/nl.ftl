@@ -410,6 +410,11 @@ qs-color-title =
 qs-row-style = 🎨 Ballonstijl
 qs-style-glass = Glas
 qs-style-classic = Klassiek
+qs-row-personal = 🎭 Eigen thema's van leden
+qs-style-title =
+    <b>🎨 Ballonstijl</b>
+
+    Voor één citaat: noem de stijl in het commando, bijv. <code>/q court</code>
 qs-row-backdrop = 🖼 Afbeeldingsachtergrond
 qs-backdrop-doodle = Patroon
 qs-backdrop-mesh = Verloop

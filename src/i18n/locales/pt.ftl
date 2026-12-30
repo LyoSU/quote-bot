@@ -412,6 +412,11 @@ qs-color-title =
 qs-row-style = 🎨 Estilo do balão
 qs-style-glass = Vidro
 qs-style-classic = Clássico
+qs-row-personal = 🎭 Temas próprios dos membros
+qs-style-title =
+    <b>🎨 Estilo do balão</b>
+
+    Para uma única citação, indique o estilo no comando, p. ex. <code>/q court</code>
 qs-row-backdrop = 🖼 Fundo da imagem
 qs-backdrop-doodle = Rabiscos
 qs-backdrop-mesh = Gradiente

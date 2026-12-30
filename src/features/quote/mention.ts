@@ -30,5 +30,6 @@ export function bareMentionArgs(
   if (rest === '') return ''
 
   const parsed = parseQuoteArgs(rest)
-  return parsed.unknown.length === 0 ? rest : null
+  // Style names are everyday words ("@bot error"): alone they are chatter, too.
+  return parsed.unknown.length === 0 && !parsed.style ? rest : null
 }

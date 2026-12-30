@@ -416,6 +416,11 @@ qs-color-title =
 qs-row-style = 🎨 Style de bulle
 qs-style-glass = Verre
 qs-style-classic = Classique
+qs-row-personal = 🎭 Thèmes personnels des membres
+qs-style-title =
+    <b>🎨 Style de bulle</b>
+
+    Pour une seule citation, indiquez le style dans la commande, par ex. <code>/q court</code>
 qs-row-backdrop = 🖼 Fond d'image
 qs-backdrop-doodle = Motifs
 qs-backdrop-mesh = Dégradé

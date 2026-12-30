@@ -6,10 +6,11 @@ import { updateUserSettings } from '../../db/repositories/user-repository'
 import { freshSettings, refreshSettings } from '../../middlewares/fresh-settings'
 import { deepLink } from '../../helpers/deep-link'
 import { editPanelText, fromRichMessage, replyPrivately, replyRichEphemeral } from '../../helpers/ephemeral'
-import { i18n } from '../../i18n'
+import { i18n, negotiateLocale } from '../../i18n'
 import { setGabFrequency } from '../../services/gab'
 import { DEFAULT_BACKGROUND } from '../quote/color'
-import { DEFAULT_STICKER_EMOJI, QUOTE_BACKDROPS, QUOTE_STYLES, type PartialQuoteMode, type QuoteBackdropPref, type QuoteFormatPref, type QuoteStylePref } from '../quote/render'
+import { DEFAULT_STICKER_EMOJI, QUOTE_BACKDROPS, type PartialQuoteMode, type QuoteBackdropPref, type QuoteFormatPref } from '../quote/render'
+import { DEFAULT_STYLE, findStyle, QUOTE_STYLES, resolveStyle, styleTitle, type QuoteStylePref } from '../quote/styles'
 
 const ADMIN_STATUSES = new Set(['creator', 'administrator'])
 
@@ -64,9 +65,6 @@ export function nextPartialMode(mode: PartialQuoteMode): PartialQuoteMode {
 export function nextFormat(format: QuoteFormatPref): QuoteFormatPref {
   return nextIn(FORMATS, format)
 }
-export function nextStyle(style: QuoteStylePref): QuoteStylePref {
-  return nextIn(QUOTE_STYLES, style)
-}
 export function nextBackdrop(backdrop: QuoteBackdropPref): QuoteBackdropPref {
   return nextIn(QUOTE_BACKDROPS, backdrop)
 }
@@ -93,11 +91,14 @@ function capitalize(s: string): string {
 /** Current quote settings, resolved from the group (admin) or the user doc. */
 export interface QuoteSettingsView {
   scope: 'group' | 'user'
+  /** Locale of the reader, for texts that come with the style catalog. */
+  locale?: string
   partialMode: PartialQuoteMode
   format: QuoteFormatPref
   color: string
   brand: string
   style: QuoteStylePref
+  personalStyles: boolean
   backdrop: QuoteBackdropPref
   suffix: string
   gab: number
@@ -117,11 +118,13 @@ export function resolveView(ctx: BotContext): QuoteSettingsView | null {
     const s = ctx.group.settings
     return {
       scope: 'group',
+      locale: negotiateLocale(ctx),
       partialMode: (s?.quote?.partialMode as PartialQuoteMode | undefined) ?? 'framed',
       format: (s?.quote?.format as QuoteFormatPref | undefined) ?? 'sticker',
       color: s?.quote?.backgroundColor ?? DEFAULT_BACKGROUND,
       brand: s?.quote?.emojiBrand ?? 'apple',
-      style: (s?.quote?.style as QuoteStylePref | undefined) ?? 'glass',
+      style: resolveStyle(s?.quote?.style),
+      personalStyles: s?.quote?.personalStyles ?? true,
       backdrop: (s?.quote?.backdrop as QuoteBackdropPref | undefined) ?? 'doodle',
       suffix: s?.quote?.emojiSuffix ?? DEFAULT_STICKER_EMOJI,
       // Missing = off: the gab service reads `randomQuoteGab ?? 0`, so legacy groups
@@ -142,11 +145,13 @@ export function resolveView(ctx: BotContext): QuoteSettingsView | null {
     const s = ctx.user.settings
     return {
       scope: 'user',
+      locale: negotiateLocale(ctx),
       partialMode: (s?.quote?.partialMode as PartialQuoteMode | undefined) ?? 'framed',
       format: (s?.quote?.format as QuoteFormatPref | undefined) ?? 'sticker',
       color: s?.quote?.backgroundColor ?? DEFAULT_BACKGROUND,
       brand: s?.quote?.emojiBrand ?? 'apple',
-      style: (s?.quote?.style as QuoteStylePref | undefined) ?? 'glass',
+      style: resolveStyle(s?.quote?.style),
+      personalStyles: false,
       backdrop: (s?.quote?.backdrop as QuoteBackdropPref | undefined) ?? 'doodle',
       suffix: s?.quote?.emojiSuffix ?? DEFAULT_STICKER_EMOJI,
       gab: 0,
@@ -172,7 +177,8 @@ function defaultView(scope: 'group' | 'user'): QuoteSettingsView {
     format: 'sticker',
     color: DEFAULT_BACKGROUND,
     brand: 'apple',
-    style: 'glass',
+    style: DEFAULT_STYLE,
+    personalStyles: scope === 'group',
     backdrop: 'doodle',
     suffix: DEFAULT_STICKER_EMOJI,
     gab: scope === 'group' ? 800 : 0,
@@ -217,6 +223,7 @@ const CATEGORY_OF: Record<string, Category> = {
   format: 'appearance',
   brand: 'appearance',
   style: 'appearance',
+  personal: 'appearance',
   backdrop: 'appearance',
   partial: 'content',
   reply: 'content',
@@ -263,7 +270,8 @@ export function buildCategoryKeyboard(cat: Category, view: QuoteSettingsView, t:
 
   if (cat === 'appearance') {
     kb.text(`${t('qs-row-format')}: ${t(`qs-format-${view.format}`)}`, 'qs:cycle:format').row()
-    kb.text(`${t('qs-row-style')}: ${t(`qs-style-${view.style}`)}`, 'qs:cycle:style').row()
+    kb.text(`${t('qs-row-style')}: ${styleLabel(view.style, view, t)}`, 'qs:style').row()
+    if (view.scope === 'group') kb.text(`${t('qs-row-personal')}: ${onOff(view.personalStyles)}`, 'qs:toggle:personal').row()
     kb.text(`${t('qs-row-backdrop')}: ${t(`qs-backdrop-${view.backdrop}`)}`, 'qs:cycle:backdrop').row()
     kb.text(`${t('qs-row-color')}: ${colorSwatch(view.color)}`, 'qs:color').row()
     kb.text(`${t('qs-row-brand')}: ${capitalize(view.brand)}`, 'qs:cycle:brand').row()
@@ -301,6 +309,27 @@ function suffixKeyboard(t: Translate): InlineKeyboard {
   return kb
 }
 
+/** The two plain styles are translated everywhere, themes carry their own titles. */
+function styleLabel(id: QuoteStylePref, view: QuoteSettingsView, t: Translate): string {
+  return findStyle(id)?.group === 'basic' ? t(`qs-style-${id}`) : styleTitle(id, view.locale)
+}
+
+/** Every style, two per row, in the catalog's order: a group starts a new row. */
+export function styleKeyboard(view: QuoteSettingsView, t: Translate): InlineKeyboard {
+  const kb = new InlineKeyboard()
+  let inRow = 0
+  QUOTE_STYLES.forEach((style, i) => {
+    if (inRow === 2 || (inRow > 0 && style.group !== QUOTE_STYLES[i - 1]!.group)) {
+      kb.row()
+      inRow = 0
+    }
+    kb.text(`${style.id === view.style ? '✅ ' : ''}${styleLabel(style.id, view, t)}`, `qs:style:set:${style.id}`)
+    inRow++
+  })
+  kb.row().text(t('menu-btn-back'), 'qs:cat:appearance')
+  return kb
+}
+
 function colorKeyboard(t: Translate): InlineKeyboard {
   const kb = new InlineKeyboard()
   COLOR_PRESETS.forEach((preset, i) => {
@@ -323,7 +352,7 @@ function colorKeyboard(t: Translate): InlineKeyboard {
  */
 export interface RichMenuState {
   open?: Category
-  picker?: 'color' | 'suffix' | 'lang'
+  picker?: 'color' | 'suffix' | 'style' | 'lang'
 }
 
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -351,6 +380,7 @@ const TOGGLE_ON: Record<string, (v: QuoteSettingsView) => boolean> = {
   rate: (v) => v.rate,
   archive: (v) => v.archive,
   appbutton: (v) => v.appButton,
+  personal: (v) => v.personalStyles,
 }
 
 /** Classic keyboard rows → rich button rows (minus the trailing back row). */
@@ -395,12 +425,14 @@ export function buildRichMenu(view: QuoteSettingsView, t: Translate, state: Rich
   const cats: Category[] = view.scope === 'group' ? ['appearance', 'content', 'privacy', 'group'] : ['appearance', 'content', 'privacy']
   for (const cat of cats) {
     let rows = rowsOf(buildCategoryKeyboard(cat, view, t), view)
-    if (cat === 'appearance' && (state.picker === 'color' || state.picker === 'suffix')) {
-      const target = state.picker === 'color' ? 'qs:color' : 'qs:suffix'
-      const grid = rowsOf(state.picker === 'color' ? colorKeyboard(t) : suffixKeyboard(t), view)
+    const grids = { color: colorKeyboard, suffix: suffixKeyboard, style: (tr: Translate) => styleKeyboard(view, tr) }
+    const picker = cat === 'appearance' && state.picker && state.picker !== 'lang' ? state.picker : null
+    if (picker) {
+      const target = `qs:${picker}`
+      const grid = rowsOf(grids[picker](t), view)
       rows = rows.flatMap((row) => (row.some((b) => b.data === target) ? grid : [row]))
     }
-    const open = state.open === cat || (cat === 'appearance' && (state.picker === 'color' || state.picker === 'suffix'))
+    const open = state.open === cat || picker !== null
     // Controls first; the explanations wait folded underneath, so an open
     // section is a short list of buttons rather than a wall of text.
     const help = `<details><summary>${t('qs-help')}</summary>${panelBody(t(`qs-cat-${cat}-desc`))}</details>`
@@ -520,7 +552,7 @@ quoteSettingsMenu.callbackQuery('qs:reset', async (ctx) => {
 })
 
 // Cycle a multi-value setting to its next preset, staying in its category.
-quoteSettingsMenu.callbackQuery(/^qs:cycle:(partial|format|style|backdrop|brand|gab)$/, async (ctx) => {
+quoteSettingsMenu.callbackQuery(/^qs:cycle:(partial|format|backdrop|brand|gab)$/, async (ctx) => {
   const key = ctx.match?.[1]
   const view = await authorizedView(ctx)
   if (!view || !key) {
@@ -533,9 +565,6 @@ quoteSettingsMenu.callbackQuery(/^qs:cycle:(partial|format|style|backdrop|brand|
   } else if (key === 'format') {
     view.format = nextFormat(view.format)
     await writeSetting(ctx, 'settings.quote.format', view.format)
-  } else if (key === 'style') {
-    view.style = nextStyle(view.style)
-    await writeSetting(ctx, 'settings.quote.style', view.style)
   } else if (key === 'backdrop') {
     view.backdrop = nextBackdrop(view.backdrop)
     await writeSetting(ctx, 'settings.quote.backdrop', view.backdrop)
@@ -552,7 +581,7 @@ quoteSettingsMenu.callbackQuery(/^qs:cycle:(partial|format|style|backdrop|brand|
 })
 
 // Flip a boolean setting, staying in its category.
-quoteSettingsMenu.callbackQuery(/^qs:toggle:(media|reply|crop|sendertag|privacy|hidden|rate|archive|appbutton)$/, async (ctx) => {
+quoteSettingsMenu.callbackQuery(/^qs:toggle:(media|reply|crop|sendertag|privacy|hidden|rate|archive|appbutton|personal)$/, async (ctx) => {
   const key = ctx.match?.[1]
   const view = await authorizedView(ctx)
   if (!view || !key) {
@@ -586,6 +615,9 @@ quoteSettingsMenu.callbackQuery(/^qs:toggle:(media|reply|crop|sendertag|privacy|
   } else if (key === 'appbutton' && view.scope === 'group') {
     view.appButton = !view.appButton
     await writeSetting(ctx, 'settings.appButton', view.appButton)
+  } else if (key === 'personal' && view.scope === 'group') {
+    view.personalStyles = !view.personalStyles
+    await writeSetting(ctx, 'settings.quote.personalStyles', view.personalStyles)
   }
   await renderCategory(ctx, CATEGORY_OF[key]!, view, true)
   await ctx.answerCallbackQuery().catch(() => {})
@@ -604,6 +636,30 @@ quoteSettingsMenu.callbackQuery('qs:color', async (ctx) => {
     })
   }
   await ctx.answerCallbackQuery().catch(() => {})
+})
+
+// Open the style picker (menus sent before it existed still say `cycle`).
+quoteSettingsMenu.callbackQuery(['qs:style', 'qs:cycle:style'], async (ctx) => {
+  const view = await authorizedView(ctx)
+  if (view) {
+    if (fromRichMessage(ctx)) await editRich(ctx, view, { picker: 'style' })
+    else await show(ctx, 'qs-style-title', styleKeyboard(view, (k) => ctx.t(k)), true)
+  }
+  await ctx.answerCallbackQuery().catch(() => {})
+})
+
+// Pick a style; the toast says what it is good for.
+quoteSettingsMenu.callbackQuery(/^qs:style:set:(\w+)$/, async (ctx) => {
+  const style = findStyle(ctx.match?.[1])
+  const view = await authorizedView(ctx)
+  if (!view || !style) {
+    await ctx.answerCallbackQuery().catch(() => {})
+    return
+  }
+  view.style = style.id
+  await writeSetting(ctx, 'settings.quote.style', style.id)
+  await renderCategory(ctx, 'appearance', view, true)
+  await ctx.answerCallbackQuery({ text: view.locale === 'uk' ? style.when.uk : style.when.en }).catch(() => {})
 })
 
 // Language picker, in place (rich menu only — the classic menu opens the shell's picker).

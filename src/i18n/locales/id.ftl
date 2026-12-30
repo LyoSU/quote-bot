@@ -392,6 +392,11 @@ qs-color-title =
 qs-row-style = 🎨 Gaya gelembung
 qs-style-glass = Kaca
 qs-style-classic = Klasik
+qs-row-personal = 🎭 Tema pribadi anggota
+qs-style-title =
+    <b>🎨 Gaya balon</b>
+
+    Untuk satu kutipan saja, sebut gayanya di perintah, mis. <code>/q court</code>
 qs-row-backdrop = 🖼 Latar gambar
 qs-backdrop-doodle = Coretan
 qs-backdrop-mesh = Gradien

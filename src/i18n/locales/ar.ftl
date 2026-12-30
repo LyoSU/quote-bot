@@ -425,6 +425,11 @@ qs-color-title =
 qs-row-style = 🎨 نمط الفقاعة
 qs-style-glass = زجاج
 qs-style-classic = كلاسيكي
+qs-row-personal = 🎭 سمات الأعضاء الخاصة
+qs-style-title =
+    <b>🎨 نمط الفقاعة</b>
+
+    لاقتباس واحد فقط، اذكر النمط في الأمر، مثل <code>/q court</code>
 qs-row-backdrop = 🖼 خلفية الصورة
 qs-backdrop-doodle = رسومات
 qs-backdrop-mesh = تدرج

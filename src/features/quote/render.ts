@@ -1,6 +1,7 @@
 import type { QuoteFormat, QuoteType } from '../../services/quote-api/types'
 import { buildBackgroundColor, DEFAULT_BACKGROUND, type ColorSpec } from './color'
 import type { ParsedQuoteArgs } from './parse-args'
+import type { QuoteStylePref } from './styles'
 
 /** How the rendered image is delivered to the chat. */
 export type QuoteDelivery = 'sticker' | 'photo' | 'document'
@@ -26,10 +27,6 @@ export const DEFAULT_STICKER_EMOJI = '💜'
  */
 export type PartialQuoteMode = 'framed' | 'plain' | 'off'
 
-/** Bubble style presets the renderer knows; unknown values fall back to glass. */
-export const QUOTE_STYLES = ['glass', 'classic'] as const
-export type QuoteStylePref = (typeof QUOTE_STYLES)[number]
-
 /** Image/stories wallpapers the renderer knows; unknown values fall back to doodle. */
 export const QUOTE_BACKDROPS = ['doodle', 'mesh', 'aurora'] as const
 export type QuoteBackdropPref = (typeof QUOTE_BACKDROPS)[number]
@@ -42,7 +39,7 @@ export interface QuoteSettings {
   backgroundColor?: string | null
   emojiSuffix?: string | null
   emojiBrand?: string | null
-  /** Bubble style preset in the renderer ('glass' default, 'classic'). */
+  /** Bubble style (styles.ts), 'glass' by default. */
   style?: QuoteStylePref | null
   /** Wallpaper behind image/stories quotes ('doodle' default, 'mesh', 'aurora'). */
   backdrop?: QuoteBackdropPref | null

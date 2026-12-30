@@ -431,9 +431,14 @@ qs-color-title =
     <b>🎨 Фон</b>
 
     Обери колір або задай свій командою <code>/qcolor #ff5733</code>.
-qs-row-style = 🎨 Стиль бабла
+qs-row-style = 🎨 Стиль цитати
 qs-style-glass = Скло
 qs-style-classic = Класика
+qs-row-personal = 🎭 Власні стилі учасників
+qs-style-title =
+    <b>🎨 Стиль цитати</b>
+
+    Оберіть стиль. Щоб змінити його лише на одну цитату, допишіть назву до команди: <code>/q court</code>
 qs-row-backdrop = 🖼 Фон картинок
 qs-backdrop-doodle = Візерунок
 qs-backdrop-mesh = Градієнт

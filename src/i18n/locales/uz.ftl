@@ -392,6 +392,11 @@ qs-color-title =
 qs-row-style = 🎨 Pufak uslubi
 qs-style-glass = Shisha
 qs-style-classic = Klassik
+qs-row-personal = 🎭 Aʼzolarning oʻz mavzulari
+qs-style-title =
+    <b>🎨 Pufak uslubi</b>
+
+    Faqat bitta iqtibos uchun uslubni buyruqda yozing, masalan <code>/q court</code>
 qs-row-backdrop = 🖼 Rasm foni
 qs-backdrop-doodle = Naqsh
 qs-backdrop-mesh = Gradiyent
