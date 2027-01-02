@@ -146,6 +146,7 @@ export interface QuoteMessage extends QuoteSpecialFields {
   hasMediaSpoiler?: boolean
   captionAboveMedia?: boolean
   voice?: QuoteVoice
+  videoNote?: QuoteVideoNote
   /** Non-image file → renderer draws a Telegram-style document row. */
   document?: QuoteDocument
   /** Audio file → renderer draws a Telegram-style audio row. */
@@ -171,6 +172,12 @@ export interface QuoteVoice {
   /** Archive-only playback metadata consumed by quotly-webapp. */
   fileId?: string
   mimeType?: string
+}
+
+/** A round video's sound track, for speech-to-text; the picture travels as `media`. */
+export interface QuoteVideoNote {
+  duration: number
+  fileId: string
 }
 
 export interface QuoteDocument {

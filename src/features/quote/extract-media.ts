@@ -6,6 +6,7 @@ import type {
   QuoteMediaFile,
   QuoteMediaType,
   QuoteMessageMedia,
+  QuoteVideoNote,
   QuoteVoice,
 } from '../../services/quote-api/types'
 
@@ -48,7 +49,7 @@ export interface MediaSource {
   }
   animation?: ThumbedFile
   video?: ThumbedFile
-  video_note?: ThumbedFile
+  video_note?: ThumbedFile & { duration?: number }
   document?: ThumbedFile
   audio?: ThumbedFile
   voice?: { file_id?: string; mime_type?: string; waveform?: number[]; duration?: number }
@@ -78,6 +79,7 @@ export interface ExtractedMedia {
   hasMediaSpoiler?: boolean
   captionAboveMedia?: boolean
   voice?: QuoteVoice
+  videoNote?: QuoteVideoNote
   document?: QuoteDocument
   audio?: QuoteAudio
 }
@@ -185,6 +187,9 @@ export function extractMedia(src: MediaSource, opts: ExtractMediaOptions): Extra
     out.media = thumbOrFile(src.video_note)
     out.mediaType = 'video_note'
     fileMeta(out, src.video_note)
+    if (src.video_note.file_id) {
+      out.videoNote = { duration: src.video_note.duration ?? 0, fileId: src.video_note.file_id }
+    }
   } else if (src.document) {
     const d = src.document
     if (isImageDocument(d) && d.file_id && isTooBig(d)) {

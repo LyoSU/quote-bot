@@ -30,18 +30,19 @@ function clip(text: string): string {
   return text.length <= MAX_CHARS ? text : `${text.slice(0, MAX_CHARS).replace(/\s+\S*$/, '')}…`
 }
 
-/** Turns each quoted voice message into its words. Mutates `messages`. */
+/** Turns each quoted voice message and round video into its words. Mutates `messages`. */
 export async function addTranscripts(messages: QuoteMessage[], deps: TranscribeDeps): Promise<void> {
   // One at a time: the service is CPU-bound and shared by every chat.
   for (const message of messages) {
-    const fileId = message.voice?.fileId
+    const spoken = message.voice ?? message.videoNote
+    const fileId = spoken?.fileId
     if (!fileId || message.text) continue
     try {
       const text = await deps.transcribe(await deps.download(fileId))
       if (text) {
-        const cut = (message.voice?.duration ?? 0) > HEARD_SECONDS
+        const cut = (spoken.duration ?? 0) > HEARD_SECONDS
         message.text = clip(cut ? `${text.replace(/[\s.,;:!?…-]+$/, '')}…` : text)
-        message.voice!.transcribed = true
+        if (message.voice) message.voice.transcribed = true
       }
     } catch (error) {
       deps.onError(error)

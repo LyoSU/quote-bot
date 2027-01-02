@@ -35,6 +35,14 @@ describe('addTranscripts', () => {
     expect(messages[0]?.text).toBe('і тоді я кажу…')
   })
 
+  it('hears a round video too', async () => {
+    const messages: QuoteMessage[] = [{ videoNote: { duration: 12, fileId: 'n1' } }]
+    const d = deps(async () => 'привіт із кружка')
+    await addTranscripts(messages, d)
+    expect(d.download).toHaveBeenCalledWith('n1')
+    expect(messages[0]?.text).toBe('привіт із кружка')
+  })
+
   it('clips a long transcript at a word boundary', async () => {
     const messages = [voice()]
     await addTranscripts(messages, deps(async () => 'слово '.repeat(200)))
