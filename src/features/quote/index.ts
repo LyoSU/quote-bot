@@ -368,9 +368,12 @@ async function renderQuote(
   }
 
   if (transcribe) {
+    // The chat's locale and the quoter's own, as plain language codes.
+    const langs = [await ctx.i18n.getLocale(), ctx.from?.language_code]
+      .flatMap((code) => code?.match(/^[a-z]{2,3}/)?.[0] ?? [])
     await addTranscripts(assembled.messages, {
       download: (fileId) => downloadTelegramFile(ctx.api, fileId),
-      transcribe,
+      transcribe: (audio) => transcribe(audio, [...new Set(langs)]),
       onError: (err) => ctx.logger.warn({ err }, 'voice transcription failed'),
     })
   }
