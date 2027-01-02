@@ -1,6 +1,8 @@
 import { Composer } from 'grammy'
 import { Types } from 'mongoose'
+import { config } from '../../config/env'
 import type { BotContext } from '../../core/types'
+import { createAsrClient } from '../../services/asr/client'
 import { GroupMember, User } from '../../db/models'
 import { incrementQuoteCounter } from '../../db/repositories/group-repository'
 import { botApi } from '../../services/bot-api'
@@ -35,6 +37,11 @@ import { resolveSenderPhoto } from './sender-photo'
 import type { Sender } from './sender'
 import { registerGetQuote } from './get'
 import { registerRate } from './rate'
+import { addTranscripts, downloadTelegramFile } from './transcribe'
+
+const transcribe = config.ASR_API_URI
+  ? createAsrClient({ uri: config.ASR_API_URI, key: config.ASR_API_KEY })
+  : null
 
 // Owner/admin roles per group, from one getChatAdministrators call — far
 // cheaper than getChatMember per quoted author. Short TTL: roles change rarely.
@@ -358,6 +365,14 @@ async function renderQuote(
   if (assembled.messages.length === 0) {
     await replyHtml(ctx, ctx.t('quote-empty_forward'), replyToId)
     return
+  }
+
+  if (transcribe) {
+    await addTranscripts(assembled.messages, {
+      download: (fileId) => downloadTelegramFile(ctx.api, fileId),
+      transcribe,
+      onError: (err) => ctx.logger.warn({ err }, 'voice transcription failed'),
+    })
   }
 
   // ---- Render + (in parallel) allocate the per-group local id ----

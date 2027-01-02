@@ -1,0 +1,51 @@
+import type { Api } from 'grammy'
+import { config } from '../../config/env'
+import type { QuoteMessage } from '../../services/quote-api/types'
+
+const DOWNLOAD_TIMEOUT_MS = 15_000
+
+export async function downloadTelegramFile(api: Api, fileId: string): Promise<Uint8Array> {
+  const { file_path: path } = await api.getFile(fileId)
+  if (!path) throw new Error('getFile returned no file_path')
+  const response = await fetch(`${config.BOT_API_ROOT}/file/bot${config.BOT_TOKEN}/${path}`, {
+    signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS),
+  })
+  if (!response.ok) throw new Error(`file download answered ${response.status}`)
+  return new Uint8Array(await response.arrayBuffer())
+}
+
+/** Longer recordings are left as a bare waveform: the sticker couldn't hold the text anyway. */
+const MAX_DURATION = 180
+const MAX_CHARS = 600
+
+export interface TranscribeDeps {
+  /** file_id → the file's bytes. */
+  download(fileId: string): Promise<Uint8Array>
+  transcribe(audio: Uint8Array): Promise<string>
+  /** Best effort: a failed transcript must not fail the quote. */
+  onError(error: unknown): void
+}
+
+function clip(text: string): string {
+  return text.length <= MAX_CHARS ? text : `${text.slice(0, MAX_CHARS).replace(/\s+\S*$/, '')}…`
+}
+
+/** Turns each quoted voice message into its words. Mutates `messages`. */
+export async function addTranscripts(messages: QuoteMessage[], deps: TranscribeDeps): Promise<void> {
+  // One at a time: the service is CPU-bound and shared by every chat.
+  for (const message of messages) {
+    const fileId = message.voice?.fileId
+    if (!fileId || message.text || (message.voice?.duration ?? 0) > MAX_DURATION) continue
+    try {
+      const text = await deps.transcribe(await deps.download(fileId))
+      if (text) {
+        message.text = clip(text)
+        message.voice!.transcribed = true
+      }
+    } catch (error) {
+      deps.onError(error)
+      // A service that is down would cost a timeout per voice message.
+      return
+    }
+  }
+}

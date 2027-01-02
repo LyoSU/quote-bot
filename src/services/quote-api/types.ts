@@ -166,6 +166,8 @@ export interface QuoteVoice {
   /** Absent for official Bot API voices (no waveform) — the renderer draws a synthetic one. */
   waveform?: number[]
   duration: number
+  /** The text is speech-to-text: it replaces the player row, signed with a waveform trace. */
+  transcribed?: boolean
   /** Archive-only playback metadata consumed by quotly-webapp. */
   fileId?: string
   mimeType?: string

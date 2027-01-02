@@ -85,6 +85,17 @@ export const EnvSchema = z.object({
     .optional()
     .transform((v) => v?.trim() || undefined),
 
+  /**
+   * quote-asr (speech-to-text): quoted voice messages are shown as their words.
+   * Unset = waveform only.
+   */
+  ASR_API_URI: z
+    .string()
+    .optional()
+    .transform((v) => v?.trim().replace(/\/+$/, '') || undefined),
+  /** Sent as `x-asr-key` when the service was started with ASR_KEY. */
+  ASR_API_KEY: z.string().optional(),
+
   /** gramads token (https://gramads.net). Ads are shown only to ru-locale users in PM. */
   GRAMADS_TOKEN: z.string().optional(),
 
