@@ -15,7 +15,7 @@ export async function downloadTelegramFile(api: Api, fileId: string): Promise<Ui
 }
 
 /** quote-asr transcribes only this much of a recording (MAX_SECONDS there). */
-const HEARD_SECONDS = 60
+const HEARD_SECONDS = 40
 const MAX_CHARS = 600
 
 export interface TranscribeDeps {

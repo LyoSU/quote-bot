@@ -10,7 +10,7 @@ export interface AsrClientOptions {
   fetch?: typeof fetch
 }
 
-export function createAsrClient({ uri, key, timeoutMs = 20_000, fetch: request = fetch }: AsrClientOptions): Transcribe {
+export function createAsrClient({ uri, key, timeoutMs = 45_000, fetch: request = fetch }: AsrClientOptions): Transcribe {
   return async (audio, langs = []) => {
     const response = await request(`${uri}/transcribe`, {
       method: 'POST',
