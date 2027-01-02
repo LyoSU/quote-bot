@@ -21,12 +21,18 @@ describe('addTranscripts', () => {
     expect(messages[0]?.voice?.transcribed).toBe(true)
   })
 
-  it('leaves captions and long recordings alone', async () => {
+  it('leaves captions alone', async () => {
     const d = deps(async () => 'x')
-    const messages = [voice({ text: 'caption' }), voice({ voice: { duration: 600, fileId: 'f2' } })]
+    const messages = [voice({ text: 'caption' })]
     await addTranscripts(messages, d)
-    expect(messages.map((m) => m.text)).toEqual(['caption', undefined])
+    expect(messages[0]?.text).toBe('caption')
     expect(d.download).not.toHaveBeenCalled()
+  })
+
+  it('marks a recording longer than what is transcribed', async () => {
+    const messages = [voice({ voice: { duration: 381, fileId: 'f2' } })]
+    await addTranscripts(messages, deps(async () => 'і тоді я кажу.'))
+    expect(messages[0]?.text).toBe('і тоді я кажу…')
   })
 
   it('clips a long transcript at a word boundary', async () => {

@@ -14,8 +14,8 @@ export async function downloadTelegramFile(api: Api, fileId: string): Promise<Ui
   return new Uint8Array(await response.arrayBuffer())
 }
 
-/** Longer recordings are left as a bare waveform: the sticker couldn't hold the text anyway. */
-const MAX_DURATION = 180
+/** quote-asr transcribes only this much of a recording (MAX_SECONDS there). */
+const HEARD_SECONDS = 60
 const MAX_CHARS = 600
 
 export interface TranscribeDeps {
@@ -35,11 +35,12 @@ export async function addTranscripts(messages: QuoteMessage[], deps: TranscribeD
   // One at a time: the service is CPU-bound and shared by every chat.
   for (const message of messages) {
     const fileId = message.voice?.fileId
-    if (!fileId || message.text || (message.voice?.duration ?? 0) > MAX_DURATION) continue
+    if (!fileId || message.text) continue
     try {
       const text = await deps.transcribe(await deps.download(fileId))
       if (text) {
-        message.text = clip(text)
+        const cut = (message.voice?.duration ?? 0) > HEARD_SECONDS
+        message.text = clip(cut ? `${text.replace(/[\s.,;:!?…-]+$/, '')}…` : text)
         message.voice!.transcribed = true
       }
     } catch (error) {
